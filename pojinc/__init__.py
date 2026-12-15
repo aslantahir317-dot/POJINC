@@ -1,0 +1,1 @@
+"""POJINC AI core package."""
