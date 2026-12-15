@@ -16,6 +16,7 @@ class PojincCore:
 
     async def reply(self,message:str,provider:str="nova")->dict:
         message=message.strip()
+        provider=provider.lower().strip()
         if provider=="nova":
             answer=await self.nova.ask(message,self.memory.recent())
             result={"provider":"nova.1","ok":bool(answer),"reply":answer,"error":None if answer else "NOVA.1 bağlantısı kurulamadı."}
@@ -29,7 +30,8 @@ class PojincCore:
 
     async def compare(self,message:str,selected:list[str])->dict:
         msgs=self.messages(message.strip());results=[]
-        for name in selected[:5]:
+        for raw_name in selected[:5]:
+            name=raw_name.lower().strip()
             if name=="nova":
                 answer=await self.nova.ask(message,self.memory.recent())
                 results.append({"provider":"nova.1","ok":bool(answer),"reply":answer,"error":None if answer else "NOVA.1 bağlantısı yok"})
