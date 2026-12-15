@@ -10,18 +10,34 @@ class PojincCore:
         message = message.strip()
         history = self.memory.recent()
         answer = await self.nova.ask(message, history)
+        connected = answer is not None
         if answer is None:
             answer = (
-                "Ben POJINC. Şu an temel çalışma modundayım. "
-                "NOVA.1 bağlantısı ayarlandığında mesajları ona iletebilirim."
+                "NOVA.1 sunucusuna bağlanamadım. Telefonunda Qwen sunucusunun "
+                "127.0.0.1:8081 adresinde çalıştığını kontrol et."
             )
         self.memory.add("user", message)
         self.memory.add("assistant", answer)
         return {
             "name": "POJINC",
             "reply": answer,
-            "model_connected": bool(self.nova.url),
+            "model_connected": connected,
             "memory_items": len(self.memory.recent(200)),
             "actions": [],
-            "note": "Cihaz veya uygulama işlemleri bu sürümde otomatik yürütülmez."
+        }
+
+    def plan(self, goal: str) -> dict:
+        goal = goal.strip()
+        steps = [
+            "İsteği ve gerekli bilgileri netleştir.",
+            "Yapılacak işlemleri ve olası etkilerini listele.",
+            "Kullanıcıdan açık onay al.",
+            "Onaylanan güvenli adımları uygula ve sonucu doğrula.",
+        ]
+        return {
+            "goal": goal,
+            "status": "awaiting_user_approval",
+            "steps": steps,
+            "executed": False,
+            "message": "Bu yalnızca bir plandır; henüz hiçbir cihaz işlemi yapılmadı.",
         }
