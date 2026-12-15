@@ -1,49 +1,40 @@
 # POJINC
 
-Kişisel yapay zekâ projesi. POJINC, yerel NOVA/Qwen sunucusuna bağlanır; sohbet hafızası tutar ve kullanıcı onayı bekleyen görev planları oluşturur.
+Kişisel AI yöneticisi: yerel NOVA.1/Qwen ve isteğe bağlı bulut AI sağlayıcıları için tek sohbet arayüzü.
 
-## Sürüm 0.2.0
+## Sürüm 0.3.0
+- Yerel NOVA.1 bağlantısı (llama.cpp OpenAI uyumlu API)
+- OpenRouter, OpenAI, Gemini, DeepSeek, Groq, Together AI ve Ollama adaptörleri
+- Sağlayıcı listesi ve çoklu yanıt karşılaştırma API'si
+- Kalıcı sohbet hafızası
+- Kullanıcı onayı bekleyen görev planları
+- Android WebView proje kaynakları
 
-- Türkçe sohbet arayüzü
-- FastAPI API
-- JSON tabanlı sohbet hafızası (görüntüleme ve temizleme uç noktaları)
-- llama.cpp OpenAI uyumlu sohbet API'si ile NOVA.1 bağlantısı
-- Kullanıcı onayı bekleyen görev planlama
-- Android WebView uygulama kabuğu kaynakları
-
-## NOVA.1 / Qwen bağlantısı
-
-Önce Termux'ta kendi model sunucunu başlat. Örnek olarak Qwen llama.cpp sunucusu 8081 portunda çalışır:
-
+## Kurulum (Termux / Linux)
 ```bash
-llama-server -m models/qwen2.5-1.5b.gguf --host 127.0.0.1 --port 8081 -c 512 -t 2 -np 1
-```
-
-POJINC varsayılan olarak şu uç noktaya bağlanır:
-
-`http://127.0.0.1:8081/v1/chat/completions`
-
-Model adını değiştirmek için `NOVA1_MODEL`, uç noktayı değiştirmek için `NOVA1_CHAT_URL` ortam değişkenini kullan. Bu entegrasyon OpenAI uyumlu llama.cpp API'sini bekler; özel NOVA.1 API'si farklıysa adaptörün uyarlanması gerekir.
-
-## Termux API sunucusu
-
-```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 uvicorn app:app --host 127.0.0.1 --port 8000
 ```
 
-Sağlık: `GET /health`
-Sohbet: `POST /api/chat`
-Hafıza: `GET /api/memory`, temizleme: `DELETE /api/memory`
-Görev planı: `POST /api/plan` gövdesi: `{"goal":"..."}`
+NOVA.1 varsayılan olarak `http://127.0.0.1:8081/v1/chat/completions` adresine bağlanır.
 
-## Android
+## Sağlayıcı ayarları
+`.env.example` dosyasını yerel olarak `.env` adıyla kopyala ve kullanacağın sağlayıcıların API anahtarlarını kendi cihazında ortam değişkeni olarak tanımla. Gerçek anahtarları GitHub'a gönderme. Her bulut sağlayıcı kendi hesabını ve API erişimini gerektirir; ücretsiz kullanım ve kota sağlayıcıya göre değişir.
 
-`android/` klasörü Android Studio/Gradle ile derlenebilecek WebView uygulama kabuğunu içerir. APK henüz derlenmiş değildir. Uygulama, API sunucusu ve yerel model sunucusu çalışırken telefondaki `127.0.0.1` adreslerine bağlanır.
+Desteklenen sağlayıcı kimlikleri: `nova`, `openrouter`, `openai`, `gemini`, `deepseek`, `groq`, `together`, `ollama`.
 
-## Güvenlik sınırları
+## API
+- `GET /health` — servis ve sağlayıcı durumu
+- `GET /api/providers` — sağlayıcı yapılandırmaları
+- `POST /api/chat` — `{"message":"Merhaba","provider":"gemini"}`
+- `POST /api/compare` — `{"message":"...","providers":["nova","gemini"]}`
+- `GET /api/memory` — hafıza
+- `DELETE /api/memory` — hafızayı temizle
+- `POST /api/plan` — görev planı
 
-- POJINC bu sürümde komut çalıştırmaz, uygulamaları kontrol etmez veya dosya silmez.
-- Görev planları yalnızca öneridir; otomatik yürütme yoktur.
-- Gerçek cihaz araçları eklendiğinde her işlem ayrı izin ve kullanıcı onayı gerektirir.
-- Gizli anahtarları veya özel verileri GitHub'a yükleme.
+## Güvenlik ve sınırlar
+- Bu proje başka AI servislerinin özel sistemlerine veya hesaplarına izinsiz erişmez.
+- Bağlantı yalnızca resmi API, kullanıcının sağladığı erişim veya kullanıcının kendi yerel sunucusu üzerinden olur.
+- API anahtarları kaynak kodda tutulmamalıdır.
+- Bu sürüm telefon uygulamalarını otomatik yönetmez; planlama ve karşılaştırma yapar.
+- Android klasörü kaynak projedir; APK henüz derlenmiş değildir.
