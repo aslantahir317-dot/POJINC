@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10152b">
+<title>POJINC AI</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#0b1020;color:#f3f5ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px}
+main{width:min(720px,100%);height:min(850px,94vh);display:flex;flex-direction:column;background:#111a32;border:1px solid #29365d;border-radius:22px;overflow:hidden}
+header{padding:20px;border-bottom:1px solid #29365d}h1{margin:0;font-size:25px;letter-spacing:2px}small{color:#aab7df}
+#messages{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.msg{padding:12px 15px;border-radius:15px;max-width:88%;white-space:pre-wrap;line-height:1.45}
+.bot{background:#202d50;align-self:flex-start}.user{background:#5544a8;align-self:flex-end}
+form{display:flex;gap:9px;padding:14px;border-top:1px solid #29365d}
+input{min-width:0;flex:1;background:#0b1020;color:white;border:1px solid #35436d;border-radius:12px;padding:14px;font-size:16px}
+button{border:0;border-radius:12px;padding:0 18px;background:#8067ee;color:white;font-weight:700}
+#status{padding:0 18px 12px;color:#9eacd5}
+</style>
+</head>
+<body><main>
+<header><h1>POJINC</h1><small>Kişisel yapay zekâ • İlk prototip</small></header>
+<section id="messages"><div class="msg bot">Merhaba! Ben POJINC. Sohbeti başlatabilirsin.</div></section>
+<div id="status">API: http://127.0.0.1:8000</div>
+<form id="form"><input id="message" placeholder="POJINC'e mesaj yaz..." autocomplete="off" required><button>Gönder</button></form>
+</main>
+<script>
+const box=document.querySelector("#messages"),form=document.querySelector("#form"),input=document.querySelector("#message");
+function add(text,who){const el=document.createElement("div");el.className="msg "+who;el.textContent=text;box.appendChild(el);box.scrollTop=box.scrollHeight;}
+form.addEventListener("submit",async e=>{e.preventDefault();const message=input.value.trim();if(!message)return;add(message,"user");input.value="";try{const r=await fetch("http://127.0.0.1:8000/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message})});if(!r.ok)throw new Error("API "+r.status);const data=await r.json();add(data.reply||"Yanıt alınamadı.","bot");}catch{add("Sunucuya bağlanamadım. Önce POJINC API sunucusunu başlat.","bot");}});
+</script></body></html>
