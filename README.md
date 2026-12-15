@@ -1,49 +1,49 @@
 # POJINC
 
-**POJINC**, kullanıcısının kendi yapay zekâ altyapısıyla birlikte çalışması için geliştirilen kişisel AI projesidir.
+Kişisel yapay zekâ projesi. POJINC, yerel NOVA/Qwen sunucusuna bağlanır; sohbet hafızası tutar ve kullanıcı onayı bekleyen görev planları oluşturur.
 
-## İlk sürüm: 0.1.0
+## Sürüm 0.2.0
 
 - Türkçe sohbet arayüzü
-- FastAPI tabanlı yerel API
-- JSON dosyasında temel sohbet hafızası
-- İsteğe bağlı NOVA.1 HTTP bağlantı adaptörü
-- Sağlık kontrolü: `GET /health`
-- Sohbet: `POST /api/chat`
+- FastAPI API
+- JSON tabanlı sohbet hafızası (görüntüleme ve temizleme uç noktaları)
+- llama.cpp OpenAI uyumlu sohbet API'si ile NOVA.1 bağlantısı
+- Kullanıcı onayı bekleyen görev planlama
+- Android WebView uygulama kabuğu kaynakları
 
-> Bu sürüm başlangıç prototipidir. NOVA.1 bağlantısı, modelin gerçek HTTP API biçimi doğrulandıktan sonra etkinleştirilmelidir. Cihaz ve uygulama işlemleri otomatik yapılmaz; ileride her işlem açık kullanıcı iznine bağlanacaktır.
+## NOVA.1 / Qwen bağlantısı
 
-## Kurulum
-
-Python 3.10 veya üzeri gerekir.
+Önce Termux'ta kendi model sunucunu başlat. Örnek olarak Qwen llama.cpp sunucusu 8081 portunda çalışır:
 
 ```bash
-python -m pip install -r requirements.txt
+llama-server -m models/qwen2.5-1.5b.gguf --host 127.0.0.1 --port 8081 -c 512 -t 2 -np 1
+```
+
+POJINC varsayılan olarak şu uç noktaya bağlanır:
+
+`http://127.0.0.1:8081/v1/chat/completions`
+
+Model adını değiştirmek için `NOVA1_MODEL`, uç noktayı değiştirmek için `NOVA1_CHAT_URL` ortam değişkenini kullan. Bu entegrasyon OpenAI uyumlu llama.cpp API'sini bekler; özel NOVA.1 API'si farklıysa adaptörün uyarlanması gerekir.
+
+## Termux API sunucusu
+
+```bash
+pip install -r requirements.txt
 uvicorn app:app --host 127.0.0.1 --port 8000
 ```
 
-Tarayıcıdan `index.html` dosyasını aç. API adresi yerel cihazda `http://127.0.0.1:8000`.
+Sağlık: `GET /health`
+Sohbet: `POST /api/chat`
+Hafıza: `GET /api/memory`, temizleme: `DELETE /api/memory`
+Görev planı: `POST /api/plan` gövdesi: `{"goal":"..."}`
 
-## NOVA.1 bağlantısı
+## Android
 
-NOVA.1 bir HTTP sohbet uç noktası sunduğunda ortam değişkenini tanımla:
+`android/` klasörü Android Studio/Gradle ile derlenebilecek WebView uygulama kabuğunu içerir. APK henüz derlenmiş değildir. Uygulama, API sunucusu ve yerel model sunucusu çalışırken telefondaki `127.0.0.1` adreslerine bağlanır.
 
-```bash
-export NOVA1_CHAT_URL="http://127.0.0.1:8081/chat"
-```
+## Güvenlik sınırları
 
-Bağlantı adaptörü `message` ve `history` alanlarını JSON olarak gönderir. Yanıtta `reply`, `response` veya `text` alanlarından birini bekler. NOVA.1'in gerçek API'si farklıysa adaptör güncellenmelidir.
-
-## Güvenlik
-
-- Gizli anahtarları GitHub'a yükleme.
-- Bu prototip komut çalıştırmaz ve telefondaki uygulamaları kontrol etmez.
-- İleride eklenecek cihaz işlemleri izin ve kullanıcı onayı gerektirecek.
-
-## Yol haritası
-
-1. NOVA.1 gerçek API bağlantısını doğrulama
-2. Kalıcı ve yönetilebilir hafıza
-3. Sohbet geçmişi ve ayarlar
-4. İzin kontrollü araç sistemi
-5. Android APK paketi
+- POJINC bu sürümde komut çalıştırmaz, uygulamaları kontrol etmez veya dosya silmez.
+- Görev planları yalnızca öneridir; otomatik yürütme yoktur.
+- Gerçek cihaz araçları eklendiğinde her işlem ayrı izin ve kullanıcı onayı gerektirir.
+- Gizli anahtarları veya özel verileri GitHub'a yükleme.
