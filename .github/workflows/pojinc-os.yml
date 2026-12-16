@@ -1,0 +1,57 @@
+name: Build POJINC PC OS ISO
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'os/**'
+      - '.github/workflows/pojinc-os.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-kernel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build and emulator tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-x86-64-linux-gnu binutils-x86-64-linux-gnu make git xorriso mtools qemu-system-x86
+      - name: Build x86_64 kernel
+        working-directory: os/kernel
+        run: |
+          x86_64-linux-gnu-gcc -std=gnu11 -O2 -Wall -Wextra -Werror -ffreestanding -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mcmodel=kernel -m64 -c kernel.c -o kernel.o
+          x86_64-linux-gnu-ld -nostdlib -static -z max-page-size=0x1000 -T linker.ld -o pojinc-kernel.elf kernel.o
+          file pojinc-kernel.elf
+      - name: Get Limine bootloader
+        run: |
+          git clone https://github.com/limine-bootloader/limine.git --branch=v8.x-binary --depth=1
+          make -C limine
+      - name: Create bootable ISO
+        run: |
+          mkdir -p iso_root/boot/limine
+          cp os/kernel/pojinc-kernel.elf iso_root/boot/pojinc-kernel.elf
+          cp os/limine.conf iso_root/boot/limine/limine.conf
+          cp limine/limine-bios.sys limine/limine-bios-cd.bin limine/limine-uefi-cd.bin iso_root/boot/limine/
+          xorriso -as mkisofs -R -r -J \
+            -b boot/limine/limine-bios-cd.bin -no-emul-boot -boot-load-size 4 -boot-info-table \
+            --efi-boot boot/limine/limine-uefi-cd.bin -efi-boot-part --efi-boot-image --protective-msdos-label \
+            iso_root -o POJINC-OS-x86_64.iso
+          ./limine/limine bios-install POJINC-OS-x86_64.iso
+      - name: Smoke-test kernel in QEMU
+        run: |
+          set +e
+          timeout 12s qemu-system-x86_64 -M q35 -m 256M -cdrom POJINC-OS-x86_64.iso -serial stdio -display none -no-reboot -no-shutdown > qemu.log 2>&1
+          grep -q 'POJINC OS kernel booted' qemu.log
+          grep -q 'Architecture: x86_64' qemu.log
+      - name: Upload bootable ISO and kernel
+        uses: actions/upload-artifact@v4
+        with:
+          name: POJINC-OS-x86_64-development
+          path: |
+            POJINC-OS-x86_64.iso
+            os/kernel/pojinc-kernel.elf
+          if-no-files-found: error
+          retention-days: 14
