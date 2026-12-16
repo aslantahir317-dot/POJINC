@@ -1,10 +1,14 @@
 #include <stdint.h>
 
 #define COM1 0x3F8
+#define PAGE_SIZE 4096ULL
+#define MIN_USABLE_ADDRESS 0x100000ULL
 #define LIMINE_COMMON_MAGIC_0 0xc7b1dd30df4c8b88
 #define LIMINE_COMMON_MAGIC_1 0x0a82e883a194f07b
 #define LIMINE_MEMMAP_REQUEST_ID_0 0x67cf3d9d378a806f
 #define LIMINE_MEMMAP_REQUEST_ID_1 0xe304acdfc50c3c62
+#define LIMINE_HHDM_REQUEST_ID_0 0x48dcf1cb8ad2b852
+#define LIMINE_HHDM_REQUEST_ID_1 0x63984e959a98244b
 #define LIMINE_MEMMAP_USABLE 0
 
 struct limine_memmap_entry {
@@ -25,6 +29,21 @@ struct limine_memmap_request {
     struct limine_memmap_response *response;
 };
 
+struct limine_hhdm_response {
+    uint64_t revision;
+    uint64_t offset;
+};
+
+struct limine_hhdm_request {
+    uint64_t id[4];
+    uint64_t revision;
+    struct limine_hhdm_response *response;
+};
+
+struct free_frame {
+    struct free_frame *next;
+};
+
 __attribute__((used, section(".limine_requests_start")))
 static volatile uint64_t limine_start_marker[] = {
     0xf6b8f4b39de7d1ae, 0xfab91a6940fcb9cf,
@@ -38,12 +57,16 @@ static volatile uint64_t limine_base_revision[] = {
 
 __attribute__((used, section(".limine_requests")))
 static volatile struct limine_memmap_request memmap_request = {
-    .id = {
-        LIMINE_COMMON_MAGIC_0,
-        LIMINE_COMMON_MAGIC_1,
-        LIMINE_MEMMAP_REQUEST_ID_0,
-        LIMINE_MEMMAP_REQUEST_ID_1
-    },
+    .id = { LIMINE_COMMON_MAGIC_0, LIMINE_COMMON_MAGIC_1,
+            LIMINE_MEMMAP_REQUEST_ID_0, LIMINE_MEMMAP_REQUEST_ID_1 },
+    .revision = 0,
+    .response = 0
+};
+
+__attribute__((used, section(".limine_requests")))
+static volatile struct limine_hhdm_request hhdm_request = {
+    .id = { LIMINE_COMMON_MAGIC_0, LIMINE_COMMON_MAGIC_1,
+            LIMINE_HHDM_REQUEST_ID_0, LIMINE_HHDM_REQUEST_ID_1 },
     .revision = 0,
     .response = 0
 };
@@ -52,6 +75,10 @@ __attribute__((used, section(".limine_requests_end")))
 static volatile uint64_t limine_end_marker[] = {
     0xadc0e0531bb10d03, 0x9572709f31764c62
 };
+
+static struct free_frame *free_list;
+static uint64_t free_frame_count;
+static uint64_t hhdm_offset;
 
 static inline void outb(uint16_t port, uint8_t value) {
     __asm__ volatile ("outb %0, %1" : : "a"(value), "Nd"(port));
@@ -93,15 +120,98 @@ static void serial_u64(uint64_t value) {
         serial_char('0');
         return;
     }
-
     while (value > 0 && count < sizeof(digits)) {
         digits[count++] = (char)('0' + (value % 10));
         value /= 10;
     }
-
     while (count > 0) {
         serial_char(digits[--count]);
     }
+}
+
+static uint64_t align_up(uint64_t value, uint64_t alignment) {
+    if (value > UINT64_MAX - (alignment - 1)) {
+        return 0;
+    }
+    return (value + alignment - 1) & ~(alignment - 1);
+}
+
+static void *physical_to_hhdm(uint64_t physical_address) {
+    if (physical_address > UINT64_MAX - hhdm_offset) {
+        return 0;
+    }
+    return (void *)(uintptr_t)(hhdm_offset + physical_address);
+}
+
+static void frame_push(uint64_t physical_address) {
+    struct free_frame *frame = physical_to_hhdm(physical_address);
+    if (frame == 0) {
+        return;
+    }
+    frame->next = free_list;
+    free_list = frame;
+    ++free_frame_count;
+}
+
+static uint64_t frame_alloc(void) {
+    if (free_list == 0) {
+        return 0;
+    }
+    struct free_frame *frame = free_list;
+    free_list = frame->next;
+    --free_frame_count;
+    return (uint64_t)(uintptr_t)frame - hhdm_offset;
+}
+
+static int frame_free(uint64_t physical_address) {
+    if (physical_address < MIN_USABLE_ADDRESS ||
+        (physical_address & (PAGE_SIZE - 1)) != 0 ||
+        physical_address > UINT64_MAX - hhdm_offset) {
+        return 0;
+    }
+    frame_push(physical_address);
+    return 1;
+}
+
+static int memory_init(void) {
+    struct limine_memmap_response *map = memmap_request.response;
+    struct limine_hhdm_response *hhdm = hhdm_request.response;
+
+    if (map == 0 || map->entries == 0 || hhdm == 0) {
+        return 0;
+    }
+
+    hhdm_offset = hhdm->offset;
+    free_list = 0;
+    free_frame_count = 0;
+
+    for (uint64_t i = 0; i < map->entry_count; ++i) {
+        struct limine_memmap_entry *entry = map->entries[i];
+        if (entry == 0 || entry->type != LIMINE_MEMMAP_USABLE ||
+            entry->length == 0 || entry->base > UINT64_MAX - entry->length) {
+            continue;
+        }
+
+        uint64_t start = entry->base;
+        uint64_t end = entry->base + entry->length;
+        if (start < MIN_USABLE_ADDRESS) {
+            start = MIN_USABLE_ADDRESS;
+        }
+        start = align_up(start, PAGE_SIZE);
+        end &= ~(PAGE_SIZE - 1);
+
+        if (start == 0 || end <= start) {
+            continue;
+        }
+
+        for (uint64_t address = start; address < end; address += PAGE_SIZE) {
+            frame_push(address);
+            if (address > UINT64_MAX - PAGE_SIZE) {
+                break;
+            }
+        }
+    }
+    return free_frame_count != 0;
 }
 
 static void report_memory_map(void) {
@@ -115,11 +225,8 @@ static void report_memory_map(void) {
 
     for (uint64_t i = 0; i < response->entry_count; ++i) {
         struct limine_memmap_entry *entry = response->entries[i];
-        if (entry != 0 && entry->type == LIMINE_MEMMAP_USABLE) {
-            if (UINT64_MAX - usable_bytes < entry->length) {
-                usable_bytes = UINT64_MAX;
-                break;
-            }
+        if (entry != 0 && entry->type == LIMINE_MEMMAP_USABLE &&
+            UINT64_MAX - usable_bytes >= entry->length) {
             usable_bytes += entry->length;
         }
     }
@@ -131,6 +238,28 @@ static void report_memory_map(void) {
     serial_text("\r\n");
 }
 
+static void test_frame_allocator(void) {
+    uint64_t first = frame_alloc();
+    uint64_t second = frame_alloc();
+    uint64_t third = frame_alloc();
+
+    if (first == 0 || second == 0 || third == 0 ||
+        first == second || first == third || second == third) {
+        serial_text("PMM self-test: FAIL (allocation)\r\n");
+        return;
+    }
+
+    if (!frame_free(first) || !frame_free(second) || !frame_free(third)) {
+        serial_text("PMM self-test: FAIL (free)\r\n");
+        return;
+    }
+
+    serial_text("PMM self-test: PASS (3 frames allocated and freed)\r\n");
+    serial_text("Free physical frames: ");
+    serial_u64(free_frame_count);
+    serial_text("\r\n");
+}
+
 __attribute__((noreturn))
 void _start(void) {
     __asm__ volatile ("cli");
@@ -138,7 +267,15 @@ void _start(void) {
     serial_text("\r\nPOJINC OS kernel booted.\r\n");
     serial_text("Architecture: x86_64 | Boot: Limine\r\n");
     report_memory_map();
-    serial_text("Kernel stage: boot diagnostics.\r\n");
+
+    if (memory_init()) {
+        serial_text("Physical memory manager: READY\r\n");
+        test_frame_allocator();
+    } else {
+        serial_text("Physical memory manager: FAILED (Limine map/HHDM unavailable)\r\n");
+    }
+
+    serial_text("Kernel stage: physical frame allocator.\r\n");
     for (;;) {
         __asm__ volatile ("hlt");
     }
