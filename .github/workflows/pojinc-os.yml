@@ -48,6 +48,8 @@ jobs:
           grep -q 'Architecture: x86_64' qemu.log
           grep -q 'Memory map entries:' qemu.log
           grep -q 'Usable RAM (MiB):' qemu.log
+          grep -q 'Physical memory manager: READY' qemu.log
+          grep -q 'PMM self-test: PASS' qemu.log
       - name: Upload bootable ISO and kernel
         uses: actions/upload-artifact@v4
         with:
