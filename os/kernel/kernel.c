@@ -406,6 +406,80 @@ static void test_kernel_heap(void) {
     }
 }
 
+
+static int serial_ready(void) {
+    return (inb(COM1 + 5) & 1) != 0;
+}
+
+static char *serial_read_line(char *buffer, uint64_t capacity) {
+    uint64_t length = 0;
+    if (capacity < 2) return 0;
+
+    for (;;) {
+        if (!serial_ready()) {
+            __asm__ volatile ("pause");
+            continue;
+        }
+
+        char ch = (char)inb(COM1);
+        if (ch == '\\r' || ch == '\\n') {
+            serial_text("\\r\\n");
+            buffer[length] = 0;
+            return buffer;
+        }
+        if ((ch == 8 || ch == 127) && length > 0) {
+            --length;
+            serial_text("\\b \\b");
+            continue;
+        }
+        if (ch >= 32 && ch <= 126 && length + 1 < capacity) {
+            buffer[length++] = ch;
+            serial_char(ch);
+        }
+    }
+}
+
+static int text_equals(const char *left, const char *right) {
+    while (*left && *right && *left == *right) {
+        ++left;
+        ++right;
+    }
+    return *left == 0 && *right == 0;
+}
+
+static void shell_execute(const char *command) {
+    if (text_equals(command, "help")) {
+        serial_text("Commands: help, version, mem, heap, clear\\r\\n");
+    } else if (text_equals(command, "version")) {
+        serial_text("POJINC OS x86_64 development kernel\\r\\n");
+    } else if (text_equals(command, "mem")) {
+        serial_text("Free physical frames: ");
+        serial_u64(free_frame_count);
+        serial_text("\\r\\n");
+    } else if (text_equals(command, "heap")) {
+        serial_text("Heap pages: ");
+        serial_u64(heap_page_count);
+        serial_text(" | Active allocations: ");
+        serial_u64(heap_allocations);
+        serial_text("\\r\\n");
+    } else if (text_equals(command, "clear")) {
+        serial_text("\\033[2J\\033[H");
+    } else if (command[0] != 0) {
+        serial_text("Unknown command. Type help.\\r\\n");
+    }
+}
+
+static __attribute__((noreturn)) void kernel_shell(void) {
+    char input[96];
+    serial_text("POJINC shell ready. Type help.\\r\\n");
+    for (;;) {
+        serial_text("pojinc> ");
+        if (serial_read_line(input, sizeof(input)) != 0) {
+            shell_execute(input);
+        }
+    }
+}
+
 static void test_frame_allocator(void) {
     uint64_t first = frame_alloc();
     uint64_t second = frame_alloc();
