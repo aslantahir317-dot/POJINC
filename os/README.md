@@ -2,23 +2,25 @@
 
 This directory is the independent PC operating-system track. It is kept separate from the Android app and does not embed NOVA.1.
 
-## Verified milestones
+## Implemented milestones
 
-- Freestanding x86_64 kernel entry point.
-- Limine boot protocol and bootable ISO generation.
+- Freestanding x86_64 kernel entry point using the Limine boot protocol.
+- Bootable ISO generation and QEMU boot smoke test.
 - Serial diagnostics over COM1.
-- Limine memory-map request and reporting of usable RAM.
-- GitHub Actions QEMU smoke test confirms the kernel reaches its entry point and prints its boot banner.
+- Limine memory-map and HHDM requests.
+- Usable physical memory discovery.
+- Physical frame allocator: a page-sized intrusive free list over usable RAM.
+- Allocator self-test that allocates three distinct 4 KiB frames, returns them, and checks the result in QEMU.
 
 ## Current limits
 
-This is an early kernel development build, **not a daily-use operating system**. It currently halts after boot diagnostics. It does not yet have a physical memory allocator, interrupt handling, process scheduler, filesystem, USB/Wi-Fi/GPU drivers, userspace, browser, installer, or hardware compatibility/security model. Do not install it over an existing operating system.
+This is an early kernel development build, **not a daily-use operating system**. The allocator is a first physical-frame allocator, not a complete virtual-memory subsystem. The kernel still needs allocation validation/double-free protection, heap management, paging APIs, GDT/IDT, exception and interrupt handling, framebuffer console, PCI and storage drivers, filesystem, userspace, networking, browser, installer, and hardware compatibility/security testing. Do not install it over an existing operating system.
 
 ## Roadmap
 
-1. Boot diagnostics and memory-map discovery.
-2. Physical memory manager and kernel heap.
-3. GDT/IDT, exception handlers and interrupt management.
+1. Harden physical frame allocator and add kernel heap.
+2. GDT/IDT, exception handlers and interrupt management.
+3. Virtual-memory mapping and page-table management.
 4. Framebuffer console.
 5. PCI discovery and basic storage support.
 6. Read-only initramfs and minimal userspace.
