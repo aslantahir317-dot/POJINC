@@ -367,8 +367,11 @@ static int heap_free(void *pointer) {
 }
 
 static void test_kernel_heap(void) {
+    serial_text("Heap test: begin\\r\\n");
     uint8_t *first = heap_alloc(100);
+    serial_text("Heap test: first allocation returned\\r\\n");
     uint8_t *second = heap_alloc(300);
+    serial_text("Heap test: second allocation returned\\r\\n");
 
     if (first == 0 || second == 0 || first == second) {
         serial_text("Kernel heap self-test: FAIL (allocation)\r\n");
