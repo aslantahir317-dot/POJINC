@@ -4,7 +4,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.webkit.JavascriptInterface;
-import java.io.File;
+import java.io.*;
 import java.nio.charset.StandardCharsets;
 
 public final class PojincBridge {
@@ -20,7 +20,8 @@ public final class PojincBridge {
     private File safeFile(String name) throws Exception {
         if (name == null || name.trim().isEmpty()) throw new Exception("Dosya adı boş olamaz.");
         File f = new File(root, name).getCanonicalFile();
-        if (!f.toPath().startsWith(root.getCanonicalFile().toPath())) throw new Exception("Bu konuma erişilemez.");
+        String base = root.getCanonicalPath() + File.separator;
+        if (!f.getCanonicalPath().startsWith(base)) throw new Exception("Bu konuma erişilemez.");
         return f;
     }
 
@@ -63,14 +64,21 @@ public final class PojincBridge {
                 File f = safeFile(rest.substring(0, split));
                 File parent = f.getParentFile();
                 if (parent != null && !parent.exists()) parent.mkdirs();
-                java.nio.file.Files.write(f.toPath(), rest.substring(split + 1).getBytes(StandardCharsets.UTF_8));
+                try (FileOutputStream out = new FileOutputStream(f)) {
+                    out.write(rest.substring(split + 1).getBytes(StandardCharsets.UTF_8));
+                }
                 return "Kaydedildi: " + f.getName();
             }
             if (s.startsWith("cat ")) {
                 File f = safeFile(s.substring(4).trim());
                 if (!f.isFile()) return "Dosya bulunamadı.";
                 if (f.length() > 262144) return "Dosya çok büyük (en fazla 256 KB okunabilir).";
-                return new String(java.nio.file.Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                try (InputStream in = new FileInputStream(f)) {
+                    byte[] buffer = new byte[4096]; int n;
+                    while ((n = in.read(buffer)) != -1) out.write(buffer, 0, n);
+                }
+                return new String(out.toByteArray(), StandardCharsets.UTF_8);
             }
             return "Bilinmeyen komut. Komutları görmek için help yaz.";
         } catch (Exception e) {
@@ -83,7 +91,8 @@ public final class PojincBridge {
         try {
             String value = address == null ? "" : address.trim();
             if (value.isEmpty()) return false;
-            if (!value.startsWith("https://") && !value.startsWith("http://")) value = "https://www.google.com/search?q=" + Uri.encode(value);
+            if (!value.startsWith("https://") && !value.startsWith("http://"))
+                value = "https://www.google.com/search?q=" + Uri.encode(value);
             Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(value));
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             context.startActivity(intent);
