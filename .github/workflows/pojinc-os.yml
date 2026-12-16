@@ -46,6 +46,8 @@ jobs:
           timeout 12s qemu-system-x86_64 -M q35 -m 256M -cdrom POJINC-OS-x86_64.iso -serial stdio -display none -no-reboot -no-shutdown > qemu.log 2>&1
           grep -q 'POJINC OS kernel booted' qemu.log
           grep -q 'Architecture: x86_64' qemu.log
+          grep -q 'Memory map entries:' qemu.log
+          grep -q 'Usable RAM (MiB):' qemu.log
       - name: Upload bootable ISO and kernel
         uses: actions/upload-artifact@v4
         with:
