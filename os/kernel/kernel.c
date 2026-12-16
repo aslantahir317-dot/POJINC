@@ -371,7 +371,7 @@ static void test_kernel_heap(void) {
     uint8_t *second = heap_alloc(300);
 
     if (first == 0 || second == 0 || first == second) {
-        serial_text("Kernel heap self-test: FAIL (allocation)\\r\\n");
+        serial_text("Kernel heap self-test: FAIL (allocation)\r\n");
         return;
     }
 
@@ -397,12 +397,12 @@ static void test_kernel_heap(void) {
 
     if (data_ok && freed_first && freed_second && reused != 0 &&
         freed_reused && heap_allocations == 0) {
-        serial_text("Kernel heap self-test: PASS (allocate/write/free/reuse)\\r\\n");
+        serial_text("Kernel heap self-test: PASS (allocate/write/free/reuse)\r\n");
         serial_text("Heap pages: ");
         serial_u64(heap_page_count);
-        serial_text("\\r\\n");
+        serial_text("\r\n");
     } else {
-        serial_text("Kernel heap self-test: FAIL (data/free/reuse)\\r\\n");
+        serial_text("Kernel heap self-test: FAIL (data/free/reuse)\r\n");
     }
 }
 
@@ -444,7 +444,7 @@ void _start(void) {
         serial_text("Physical memory manager: FAILED (Limine map/HHDM unavailable)\r\n");
     }
 
-    serial_text("Kernel stage: physical frame allocator.\r\n");
+    serial_text("Kernel stage: physical frame allocator + kernel heap.\r\n");
     for (;;) {
         __asm__ volatile ("hlt");
     }
