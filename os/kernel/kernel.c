@@ -238,6 +238,174 @@ static void report_memory_map(void) {
     serial_text("\r\n");
 }
 
+
+#define HEAP_ALIGNMENT 16ULL
+
+struct heap_block {
+    uint64_t size;
+    uint64_t free;
+    struct heap_block *next;
+} __attribute__((aligned(16)));
+
+struct heap_page {
+    struct heap_page *next;
+    struct heap_block *first;
+} __attribute__((aligned(16)));
+
+static struct heap_page *heap_pages;
+static uint64_t heap_page_count;
+static uint64_t heap_allocations;
+
+static uint64_t heap_align_size(uint64_t size) {
+    if (size > UINT64_MAX - (HEAP_ALIGNMENT - 1)) {
+        return 0;
+    }
+    return (size + HEAP_ALIGNMENT - 1) & ~(HEAP_ALIGNMENT - 1);
+}
+
+static struct heap_page *heap_add_page(void) {
+    uint64_t physical = frame_alloc();
+    if (physical == 0) {
+        return 0;
+    }
+
+    struct heap_page *page = physical_to_hhdm(physical);
+    if (page == 0) {
+        frame_free(physical);
+        return 0;
+    }
+
+    page->next = heap_pages;
+    page->first = (struct heap_block *)((uint8_t *)page + sizeof(*page));
+
+    uint64_t overhead = sizeof(*page) + sizeof(struct heap_block);
+    page->first->size = PAGE_SIZE - overhead;
+    page->first->free = 1;
+    page->first->next = 0;
+
+    heap_pages = page;
+    ++heap_page_count;
+    return page;
+}
+
+static void *heap_alloc(uint64_t requested_size) {
+    if (requested_size == 0) {
+        return 0;
+    }
+
+    uint64_t size = heap_align_size(requested_size);
+    if (size == 0 || size > PAGE_SIZE - sizeof(struct heap_page) -
+                                  sizeof(struct heap_block)) {
+        return 0;
+    }
+
+    for (;;) {
+        for (struct heap_page *page = heap_pages; page != 0; page = page->next) {
+            for (struct heap_block *block = page->first; block != 0;
+                 block = block->next) {
+                if (!block->free || block->size < size) {
+                    continue;
+                }
+
+                uint64_t remaining = block->size - size;
+                if (remaining >= sizeof(struct heap_block) + HEAP_ALIGNMENT) {
+                    struct heap_block *split = (struct heap_block *)
+                        ((uint8_t *)(block + 1) + size);
+                    split->size = remaining - sizeof(struct heap_block);
+                    split->free = 1;
+                    split->next = block->next;
+                    block->next = split;
+                    block->size = size;
+                }
+
+                block->free = 0;
+                ++heap_allocations;
+                return (void *)(block + 1);
+            }
+        }
+
+        if (heap_add_page() == 0) {
+            return 0;
+        }
+    }
+}
+
+static int heap_free(void *pointer) {
+    if (pointer == 0) {
+        return 1;
+    }
+
+    for (struct heap_page *page = heap_pages; page != 0; page = page->next) {
+        for (struct heap_block *block = page->first; block != 0;
+             block = block->next) {
+            if ((void *)(block + 1) != pointer) {
+                continue;
+            }
+            if (block->free) {
+                return 0;
+            }
+
+            block->free = 1;
+            if (heap_allocations != 0) {
+                --heap_allocations;
+            }
+
+            struct heap_block *current = page->first;
+            while (current != 0 && current->next != 0) {
+                if (current->free && current->next->free) {
+                    current->size += sizeof(struct heap_block) +
+                                     current->next->size;
+                    current->next = current->next->next;
+                } else {
+                    current = current->next;
+                }
+            }
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static void test_kernel_heap(void) {
+    uint8_t *first = heap_alloc(100);
+    uint8_t *second = heap_alloc(300);
+
+    if (first == 0 || second == 0 || first == second) {
+        serial_text("Kernel heap self-test: FAIL (allocation)\\r\\n");
+        return;
+    }
+
+    for (uint64_t i = 0; i < 100; ++i) {
+        first[i] = (uint8_t)i;
+    }
+    for (uint64_t i = 0; i < 300; ++i) {
+        second[i] = (uint8_t)(i ^ 0x5A);
+    }
+
+    int data_ok = 1;
+    for (uint64_t i = 0; i < 100; ++i) {
+        if (first[i] != (uint8_t)i) data_ok = 0;
+    }
+    for (uint64_t i = 0; i < 300; ++i) {
+        if (second[i] != (uint8_t)(i ^ 0x5A)) data_ok = 0;
+    }
+
+    int freed_first = heap_free(first);
+    int freed_second = heap_free(second);
+    void *reused = heap_alloc(256);
+    int freed_reused = heap_free(reused);
+
+    if (data_ok && freed_first && freed_second && reused != 0 &&
+        freed_reused && heap_allocations == 0) {
+        serial_text("Kernel heap self-test: PASS (allocate/write/free/reuse)\\r\\n");
+        serial_text("Heap pages: ");
+        serial_u64(heap_page_count);
+        serial_text("\\r\\n");
+    } else {
+        serial_text("Kernel heap self-test: FAIL (data/free/reuse)\\r\\n");
+    }
+}
+
 static void test_frame_allocator(void) {
     uint64_t first = frame_alloc();
     uint64_t second = frame_alloc();
@@ -271,6 +439,7 @@ void _start(void) {
     if (memory_init()) {
         serial_text("Physical memory manager: READY\r\n");
         test_frame_allocator();
+        test_kernel_heap();
     } else {
         serial_text("Physical memory manager: FAILED (Limine map/HHDM unavailable)\r\n");
     }
