@@ -50,6 +50,7 @@ jobs:
           grep -q 'Usable RAM (MiB):' qemu.log
           grep -q 'Physical memory manager: READY' qemu.log
           grep -q 'PMM self-test: PASS' qemu.log
+          grep -q 'Kernel heap self-test: PASS' qemu.log
       - name: Upload bootable ISO and kernel
         uses: actions/upload-artifact@v4
         with:
