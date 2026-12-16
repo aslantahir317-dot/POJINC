@@ -44,6 +44,7 @@ jobs:
         run: |
           set +e
           timeout 12s qemu-system-x86_64 -M q35 -m 256M -cdrom POJINC-OS-x86_64.iso -serial stdio -display none -no-reboot -no-shutdown > qemu.log 2>&1
+          cat qemu.log
           grep -q 'POJINC OS kernel booted' qemu.log
           grep -q 'Architecture: x86_64' qemu.log
           grep -q 'Memory map entries:' qemu.log
