@@ -11,14 +11,16 @@ This directory is the independent PC operating-system track. It is kept separate
 - Usable physical memory discovery.
 - Physical frame allocator: a page-sized intrusive free list over usable RAM.
 - Allocator self-test that allocates three distinct 4 KiB frames, returns them, and checks the result in QEMU.
+- Page-backed kernel heap with 16-byte alignment, first-fit allocation, block splitting/coalescing, and free validation.
+- Heap self-test covering allocation, memory writes/reads, freeing, and block reuse.
 
 ## Current limits
 
-This is an early kernel development build, **not a daily-use operating system**. The allocator is a first physical-frame allocator, not a complete virtual-memory subsystem. The kernel still needs allocation validation/double-free protection, heap management, paging APIs, GDT/IDT, exception and interrupt handling, framebuffer console, PCI and storage drivers, filesystem, userspace, networking, browser, installer, and hardware compatibility/security testing. Do not install it over an existing operating system.
+This is an early kernel development build, **not a daily-use operating system**. The physical-frame allocator is an early implementation and still needs stronger ownership/double-free protection. The heap is a simple one-page-at-a-time allocator; it does not yet support allocations larger than one page. The kernel still needs paging APIs, GDT/IDT, exception and interrupt handling, framebuffer console, PCI and storage drivers, filesystem, userspace, networking, browser, installer, and hardware compatibility/security testing. Do not install it over an existing operating system.
 
 ## Roadmap
 
-1. Harden physical frame allocator and add kernel heap.
+1. Harden physical frame allocator and kernel heap (bounds checks, larger allocations, stress tests).
 2. GDT/IDT, exception handlers and interrupt management.
 3. Virtual-memory mapping and page-table management.
 4. Framebuffer console.
