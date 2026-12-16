@@ -1,5 +1,19 @@
 #include <stdint.h>
 #define COM1 0x3F8
+
+__attribute__((used, section(".limine_requests_start")))
+static volatile uint64_t limine_start_marker[] = {
+  0xf6b8f4b39de7d1ae, 0xfab91a6940fcb9cf,
+  0x785c6ed015d3e316, 0x181e920a7852b9d9
+};
+__attribute__((used, section(".limine_requests")))
+static volatile uint64_t limine_base_revision[] = {
+  0xf9562b2d5c95a6c8, 0x6a7b384944536bdc, 3
+};
+__attribute__((used, section(".limine_requests_end")))
+static volatile uint64_t limine_end_marker[] = {
+  0xadc0e0531bb10d03, 0x9572709f31764c62
+};
 #define VGA ((volatile uint16_t*)0xB8000)
 static inline void outb(uint16_t p,uint8_t v){__asm__ volatile("outb %0, %1"::"a"(v),"Nd"(p));}
 static inline uint8_t inb(uint16_t p){uint8_t v;__asm__ volatile("inb %1, %0":"=a"(v):"Nd"(p));return v;}
