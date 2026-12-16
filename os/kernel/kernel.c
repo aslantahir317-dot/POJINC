@@ -422,14 +422,14 @@ static char *serial_read_line(char *buffer, uint64_t capacity) {
         }
 
         char ch = (char)inb(COM1);
-        if (ch == '\\r' || ch == '\\n') {
-            serial_text("\\r\\n");
+        if (ch == '\r' || ch == '\n') {
+            serial_text("\r\n");
             buffer[length] = 0;
             return buffer;
         }
         if ((ch == 8 || ch == 127) && length > 0) {
             --length;
-            serial_text("\\b \\b");
+            serial_text("\b \b");
             continue;
         }
         if (ch >= 32 && ch <= 126 && length + 1 < capacity) {
@@ -449,29 +449,29 @@ static int text_equals(const char *left, const char *right) {
 
 static void shell_execute(const char *command) {
     if (text_equals(command, "help")) {
-        serial_text("Commands: help, version, mem, heap, clear\\r\\n");
+        serial_text("Commands: help, version, mem, heap, clear\r\n");
     } else if (text_equals(command, "version")) {
-        serial_text("POJINC OS x86_64 development kernel\\r\\n");
+        serial_text("POJINC OS x86_64 development kernel\r\n");
     } else if (text_equals(command, "mem")) {
         serial_text("Free physical frames: ");
         serial_u64(free_frame_count);
-        serial_text("\\r\\n");
+        serial_text("\r\n");
     } else if (text_equals(command, "heap")) {
         serial_text("Heap pages: ");
         serial_u64(heap_page_count);
         serial_text(" | Active allocations: ");
         serial_u64(heap_allocations);
-        serial_text("\\r\\n");
+        serial_text("\r\n");
     } else if (text_equals(command, "clear")) {
-        serial_text("\\033[2J\\033[H");
+        serial_text("\033[2J\033[H");
     } else if (command[0] != 0) {
-        serial_text("Unknown command. Type help.\\r\\n");
+        serial_text("Unknown command. Type help.\r\n");
     }
 }
 
 static __attribute__((noreturn)) void kernel_shell(void) {
     char input[96];
-    serial_text("POJINC shell ready. Type help.\\r\\n");
+    serial_text("POJINC shell ready. Type help.\r\n");
     for (;;) {
         serial_text("pojinc> ");
         if (serial_read_line(input, sizeof(input)) != 0) {
@@ -519,7 +519,5 @@ void _start(void) {
     }
 
     serial_text("Kernel stage: physical frame allocator + kernel heap.\r\n");
-    for (;;) {
-        __asm__ volatile ("hlt");
-    }
+    kernel_shell();
 }
