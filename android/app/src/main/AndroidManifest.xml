@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <application android:theme="@style/AppTheme" android:icon="@drawable/ic_pojinc"
         android:label="POJINC AI" android:usesCleartextTraffic="true"
         android:allowBackup="false" android:supportsRtl="true">
