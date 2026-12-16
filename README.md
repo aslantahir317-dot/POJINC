@@ -38,3 +38,10 @@ Desteklenen sağlayıcı kimlikleri: `nova`, `openrouter`, `openai`, `gemini`, `
 - API anahtarları kaynak kodda tutulmamalıdır.
 - Bu sürüm telefon uygulamalarını otomatik yönetmez; planlama ve karşılaştırma yapar.
 - Android klasörü kaynak projedir; APK henüz derlenmiş değildir.
+
+
+## POJINC OS (PC kernel track)
+
+The `os/` directory contains a separate freestanding x86_64 PC-kernel prototype using the Limine boot protocol. It is independent of the Android app and does not embed NOVA.1. A GitHub Actions workflow builds a development ISO and smoke-tests its serial boot output in QEMU. This is an early kernel milestone, not a daily-use OS: hardware drivers, memory management, filesystem, networking, userspace, installer, and real-hardware validation are still future work. Never install this development image over an existing system.
+
+[POJINC OS build workflow](https://github.com/aslantahir317-dot/POJINC/actions/workflows/pojinc-os.yml) · [Kernel documentation](os/README.md)
