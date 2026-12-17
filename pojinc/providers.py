@@ -32,11 +32,11 @@ class ProviderGateway:
                            "configured":configured,"requires_key":name!="ollama"})
         return result
 
-    async def ask(self, provider: str, messages: list[dict]) -> dict:
-        provider=provider.lower().strip()
+    async def ask(self, provider: str, messages: list[dict], options: dict | None = None) -> dict:
+        provider=provider.lower().strip()\n        options = options or {}
         if provider not in DEFAULT_MODELS:
             return {"provider":provider,"ok":False,"error":"Desteklenmeyen sağlayıcı."}
-        if provider=="gemini": return await self._gemini(messages)
+        if provider=="gemini": return await self._gemini(messages, options)
         url=os.getenv(f"{provider.upper()}_BASE_URL",ENDPOINTS.get(provider,""))
         key=os.getenv(ENV_KEYS.get(provider,""),"").strip() if provider in ENV_KEYS else ""
         if provider=="ollama": url=os.getenv("OLLAMA_CHAT_URL",url)
@@ -46,7 +46,7 @@ class ProviderGateway:
         if key: headers["Authorization"]=f"Bearer {key}"
         try:
             async with httpx.AsyncClient(timeout=75) as client:
-                response=await client.post(url,headers=headers,json={"model":model,"messages":messages,"temperature":0.7,"max_tokens":500})
+                response=await client.post(url,headers=headers,json=self._payload(model, messages, options))
                 response.raise_for_status(); data=response.json()
             answer=data["choices"][0]["message"]["content"]
             return {"provider":provider,"model":model,"ok":True,"reply":str(answer)}
@@ -61,7 +61,7 @@ class ProviderGateway:
         url=f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
         try:
             async with httpx.AsyncClient(timeout=75) as client:
-                response=await client.post(url,params={"key":key},json={"contents":[{"parts":[{"text":prompt}]}]})
+                response=await client.post(url,params={"key":key},json={"contents":[{"parts":[{"text":prompt}]}], **({"generationConfig":{"responseMimeType":"application/json"}} if (options or {}).get("output_format") == "json" else {})})
                 response.raise_for_status();data=response.json()
             return {"provider":"gemini","model":model,"ok":True,"reply":data["candidates"][0]["content"]["parts"][0]["text"]}
         except (httpx.HTTPError,ValueError,KeyError,IndexError,TypeError) as exc:
