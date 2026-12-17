@@ -2,8 +2,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel,Field
 from pojinc.core import PojincCore
+from pojinc.capabilities import feature_catalog
 
-app=FastAPI(title="POJINC AI",version="0.3.0")
+app=FastAPI(title="POJINC AI",version="0.4.0")
 app.add_middleware(CORSMiddleware,allow_origins=["*"],allow_credentials=False,
                    allow_methods=["GET","POST","DELETE"],allow_headers=["*"])
 core=PojincCore()
@@ -16,9 +17,12 @@ class CompareRequest(BaseModel):
 class PlanRequest(BaseModel):
     goal:str=Field(min_length=1,max_length=1000)
 
+@app.get("/api/features")
+def features(): return feature_catalog()
+
 @app.get("/health")
 def health():
-    return {"status":"ok","name":"POJINC","version":"0.3.0","providers":core.providers.available()}
+    return {"status":"ok","name":"POJINC","version":"0.4.0","providers":core.providers.available()}
 @app.get("/api/providers")
 def providers(): return {"providers":core.providers.available(),"local_nova":True}
 @app.post("/api/chat")
