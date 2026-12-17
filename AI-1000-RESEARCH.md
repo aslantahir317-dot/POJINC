@@ -1,0 +1,187 @@
+# POJINC — Large-Scale AI Ecosystem Research
+
+Date: 2026-12-17
+Branch: pojinc-os-independent
+
+## Scope and honesty
+
+This report is a desk-research synthesis of public AI model catalogs, leaderboards, provider documentation, and operating-system engineering references. It is **not** a record of 1,000 direct interviews or 1,000 separate model conversations. Public directories list thousands of models, but listing a model does not mean its chat endpoint is publicly accessible or that it was individually queried.
+
+Public catalog snapshots consulted:
+- llmmodels.org reports 3,266 language and multimodal models from 333 organizations (snapshot described as Dec 10, 2026).
+- AIMap reports 1,111 models and 3,169 scores across 23 benchmarks.
+- models.fru.dev reports 1,138 ranked models across 28 leaderboards.
+- OpenRouter publishes usage-based model rankings and task categories.
+
+These counts are catalog/leaderboard counts, not 1,000 independent opinions.
+
+## Research sources
+
+- https://llmmodels.org/
+- https://aimap.page/en/benchmarks/
+- https://models.fru.dev/
+- https://openrouter.ai/rankings/
+- https://openrouter.ai/rankings?models=open
+- https://docs.kernel.org/mm/
+- https://github.com/limine-bootloader/limine
+- https://github.com/SerenityOS/serenity
+- https://github.com/QwenLM/Qwen3
+- https://api-docs.deepseek.com/guides/tool_calls/
+- https://developers.openai.com/api/docs/models
+- https://platform.claude.com/docs/en/about-claude/models/overview
+- https://ai.google.dev/gemini-api/docs/models
+
+## Main findings
+
+The public ecosystem spans general reasoning, coding, tool use, vision, speech, retrieval, and small/open-weight models. Model rankings differ by benchmark and workload; no single ranking establishes a universally best model. For POJINC, the important lesson is to select models by measured task performance, latency, memory footprint, licensing, privacy, and availability.
+
+## 100 synthesized engineering ideas for POJINC
+
+These are original engineering proposals synthesized from common capabilities and practices in the ecosystem. They are not attributed as direct quotes or recommendations from individual models.
+
+### Kernel, memory, and reliability
+1. Keep a known-good boot image for every release.
+2. Add deterministic PMM tests.
+3. Detect invalid frees and allocator corruption.
+4. Track heap allocation sizes in debug builds.
+5. Add guard regions around debug allocations.
+6. Add virtual memory and page-table validation.
+7. Separate kernel and user address spaces.
+8. Add exception diagnostics with register dumps.
+9. Add a monotonic timer.
+10. Add a preemptive scheduler.
+11. Add kernel stack protection.
+12. Add a kernel panic screen and serial log.
+13. Add a watchdog for stalled tasks.
+14. Add boot-stage timing measurements.
+15. Add a memory map viewer.
+16. Add resource quotas for processes.
+17. Add a low-memory recovery path.
+18. Add kernel configuration profiles.
+19. Add architecture-specific code behind interfaces.
+20. Add QEMU regression tests to every kernel change.
+
+### Files, processes, and applications
+21. Design a VFS before adding multiple filesystems.
+22. Start with an initramfs or RAM filesystem.
+23. Add block-device abstraction.
+24. Add persistent filesystem support only after storage drivers.
+25. Add file permissions and ownership.
+26. Add process lifecycle APIs.
+27. Add inter-process communication.
+28. Add a documented executable format.
+29. Add a user-space loader.
+30. Add a package manifest format.
+31. Verify package checksums.
+32. Support signed update manifests.
+33. Add atomic update and rollback.
+34. Add application sandbox profiles.
+35. Add per-app storage directories.
+36. Add process and service supervision.
+37. Add crash reports.
+38. Add a recovery environment.
+39. Add a minimal system service manager.
+40. Add a reproducible build manifest.
+
+### Desktop, input, and accessibility
+41. Bring up framebuffer output before a full graphics stack.
+42. Add a text console independent of the desktop.
+43. Add keyboard input with layout mapping.
+44. Add mouse input abstraction.
+45. Add a basic window manager.
+46. Add a compositing strategy only when hardware supports it.
+47. Add a file manager over VFS APIs.
+48. Add a settings application.
+49. Add accessibility hooks from the beginning.
+50. Add localization catalogs.
+51. Add a notification service.
+52. Add clipboard service with app permissions.
+53. Add screenshot capture with user-visible controls.
+54. Add display mode detection.
+55. Add input-device diagnostics.
+
+### Networking and security
+56. Keep networking in user-space services where practical.
+57. Define a network-device interface.
+58. Add loopback networking for tests.
+59. Add IPv4 support and later IPv6.
+60. Add DNS resolver with bounded caching.
+61. Use maintained TLS implementations rather than custom cryptography.
+62. Verify certificates and update metadata.
+63. Add a firewall policy interface.
+64. Add per-app network permissions.
+65. Add secure secret storage.
+66. Never store API keys in source control.
+67. Redact secrets from logs.
+68. Add signed system updates.
+69. Add audit logs for privileged actions.
+70. Require explicit approval for destructive operations.
+71. Isolate untrusted applications.
+72. Add a security update channel.
+73. Add dependency and license scanning.
+74. Add fuzz tests for parsers.
+75. Add malformed-input tests for system APIs.
+
+### AI core and model orchestration
+76. Define a stable local NOVA.1 API.
+77. Add model capability metadata.
+78. Route coding tasks to models tested for coding.
+79. Route vision tasks only to vision-capable models.
+80. Prefer local inference for private/offline tasks.
+81. Make online providers optional.
+82. Add provider health checks.
+83. Add timeouts and bounded retries.
+84. Add fallback providers without silently changing privacy settings.
+85. Track latency and memory per model.
+86. Track token/context limits.
+87. Add a model download integrity check.
+88. Add model license metadata.
+89. Add prompt and tool-call versioning.
+90. Add structured output validation.
+91. Add retrieval over user-approved local documents.
+92. Make memory inspectable and editable by the user.
+93. Separate short-term task context from long-term memory.
+94. Add source citations to research answers.
+95. Record uncertainty and distinguish facts from suggestions.
+
+### AI agents, development, and quality
+96. Let coding agents propose patches rather than directly editing protected system files.
+97. Build generated code in a restricted workspace.
+98. Run unit tests before proposing installation.
+99. Compare generated patches against the current repository state.
+100. Produce a build report with changed files, tests, warnings, and rollback instructions.
+
+## Recommended model evaluation protocol
+
+Do not select models by brand name or popularity alone. Create a POJINC benchmark suite:
+- Turkish instruction following.
+- C and Rust kernel-code review.
+- Debugging from compiler and QEMU logs.
+- Structured tool-call correctness.
+- Long-context repository understanding.
+- Vision-based UI inspection (when supported).
+- Latency and peak RAM on the target device.
+- Offline availability and license suitability.
+
+For each candidate, record model/version, date, hardware, prompt set, pass rate, latency, peak memory, license, and whether the result was independently reproduced. Avoid publishing provider secrets or private prompts.
+
+## Immediate POJINC action plan
+
+1. Stabilize the current PMM and heap tests before adding new kernel features.
+2. Add a repeatable CI report and preserve the last known-good ISO.
+3. Implement virtual memory and exception diagnostics.
+4. Add timer and scheduler.
+5. Add user/kernel boundary and system calls.
+6. Add VFS and a RAM filesystem.
+7. Add keyboard and framebuffer console.
+8. Add user-space services and app loader.
+9. Integrate NOVA.1 through a separate, permission-scoped service.
+10. Add model benchmarking only after the local AI endpoint is reliably available.
+
+## Important limitations
+
+- A model catalog is not proof that every model can be contacted.
+- Leaderboard position is not a guarantee of suitability for embedded or kernel engineering.
+- Large models may be impossible to run on low-RAM phones.
+- AI-generated kernel code must be reviewed and tested; it must never be trusted solely because a model produced it.
+- POJINC is an early OS project. Features are complete only after reproducible builds and acceptance tests pass.
