@@ -14,13 +14,13 @@ class PojincCore:
         rows.append({"role":"user","content":message})
         return rows
 
-    async def reply(self,message:str,provider:str="nova")->dict:
+    async def reply(self,message:str,provider:str="nova",options:dict|None=None)->dict:
         message=message.strip()
         provider=provider.lower().strip()
         if provider=="nova":
             answer=await self.nova.ask(message,self.memory.recent())
             result={"provider":"nova.1","ok":bool(answer),"reply":answer,"error":None if answer else "NOVA.1 bağlantısı kurulamadı."}
-        else: result=await self.providers.ask(provider,self.messages(message))
+        else: result=await self.providers.ask(provider,self.messages(message),options)
         answer=result.get("reply")
         if answer:
             self.memory.add("user",message);self.memory.add("assistant",answer)
