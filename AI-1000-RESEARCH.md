@@ -185,3 +185,88 @@ For each candidate, record model/version, date, hardware, prompt set, pass rate,
 - Large models may be impossible to run on low-RAM phones.
 - AI-generated kernel code must be reviewed and tested; it must never be trusted solely because a model produced it.
 - POJINC is an early OS project. Features are complete only after reproducible builds and acceptance tests pass.
+
+
+## Capability-focused AI model audit (added 2026-12-17)
+
+This section answers the practical question: what can models actually do? A catalog entry should be checked for each capability below; capabilities must not be assumed from a provider or model-family name.
+
+### Capability fields to record for every model
+
+| Field | What to inspect | Why POJINC cares |
+|---|---|---|
+| Text input/output | Chat, instruction following, multilingual output | Main assistant interface |
+| Reasoning | Configurable reasoning/thinking modes, math and multi-step tasks | Planning and debugging |
+| Coding | Code generation, repository editing, code review | Development agent |
+| Tool/function calling | Typed function calls, parallel calls, tool routing | Controlled system actions |
+| Web search/grounding | Search integration and citation/grounding support | Current research |
+| Computer use | Screenshot understanding and UI actions | Optional desktop assistant |
+| Vision input | Image and screenshot understanding | UI diagnostics |
+| Audio input | Speech recognition and audio understanding | Voice interface |
+| Audio output | Text-to-speech and speech generation | Spoken responses |
+| Video input | Video/frame understanding | Tutorial and screen analysis |
+| Image generation/editing | Create or modify images | Creative applications |
+| Video generation/editing | Create or edit video | Optional media tools |
+| Embeddings | Vector representations | Semantic file search |
+| Structured output | JSON/schema-constrained output | Reliable automation |
+| Long context | Context window and maximum output | Repository/document analysis |
+| File input | PDF and other document formats | User document workflows |
+| Fine-tuning | Whether custom training is supported | Specialized adaptation |
+| Caching/batch | Prompt caching and batch processing | Cost/latency optimization |
+| Open weights | Weight availability and license | Local/offline deployment |
+| Runtime footprint | RAM, VRAM, disk, quantization, CPU/GPU support | Realistic device selection |
+| Availability | API, region, rate limits, lifecycle | Deployment reliability |
+| Data policy | Retention, training use, privacy controls | User data protection |
+
+### Capability examples verified from current primary documentation
+
+- **OpenAI model/tool ecosystem:** model catalog exposes task-specific model selection; tool documentation describes web search, file search, function calling, remote MCP, shell, and computer-use integrations. Tool availability depends on the model and API integration.
+- **Google Gemini ecosystem:** official model documentation describes text/image/video/audio/PDF inputs across model families, coding and reasoning models, tool use, image/video/music generation, speech synthesis/transcription, and real-time audio/video interfaces. Individual features vary by model and product.
+- **Anthropic Claude ecosystem:** current model overview describes text and image input, text output, multilingual capability, vision, tool use, adaptive thinking, and long context. Exact capabilities and limits vary by model.
+- **Qwen ecosystem:** official Qwen documentation describes language and multimodal models with text, vision, audio, tool use, agent workflows, multilingual support, and different model sizes. The Qwen3 documentation lists dense and MoE model sizes and thinking/non-thinking modes for the described releases.
+- **Catalog metadata:** LLM Directory reports over 12,500 model entries from 369 providers in its Dec 16, 2026 snapshot, with filters for reasoning, tool calling, modality, context, and provider. LLM Catalog provides comparable fields such as modality, capabilities, context, parameters, and pricing. These are directory records, not independently tested model results.
+
+### POJINC capability tags
+
+Use these normalized tags in a future machine-readable inventory:
+
+- `text`, `reasoning`, `coding`, `tool_calling`, `structured_output`
+- `web_search`, `file_search`, `computer_use`, `vision`
+- `audio_input`, `audio_output`, `video_input`
+- `image_generation`, `image_editing`, `video_generation`
+- `embeddings`, `long_context`, `pdf_input`
+- `open_weights`, `local_runtime`, `quantization`, `fine_tuning`
+- `batch`, `prompt_cache`, `multilingual`, `offline`
+
+### Audit method for a 1,000-model shortlist
+
+1. Collect model IDs and provider names from public catalogs.
+2. Deduplicate aliases and dated versions.
+3. Read each model's official model card or provider specification.
+4. Record only explicitly documented capabilities; use `unknown` where evidence is absent.
+5. Mark each feature as `documented`, `tested`, or `not_supported`.
+6. Do not claim a feature is tested unless a reproducible test was actually run.
+7. Run the same POJINC task suite against accessible candidates, subject to provider terms, rate limits, and privacy constraints.
+8. Rank candidates separately for local phone inference, PC inference, and hosted APIs.
+
+### First POJINC model-selection implications
+
+- The phone's limited RAM makes small quantized local models more realistic than large frontier models; measure actual memory before selecting.
+- Use a local Qwen/NOVA.1 endpoint for offline chat only after the endpoint and model are verified on-device.
+- Use a vision-capable model for screenshots; a text-only model cannot inspect pixels by itself.
+- Use tool-calling models only through a permission-checked action broker. A model proposing an action does not authorize the action.
+- Keep image/video/audio generation as optional user-space services, not kernel responsibilities.
+- Maintain a fallback text-only mode so the operating system remains usable without online services.
+
+### Official capability references
+
+- OpenAI models: https://developers.openai.com/api/docs/models
+- OpenAI tools: https://developers.openai.com/api/docs/guides/tools
+- OpenAI model selection: https://developers.openai.com/api/docs/guides/model-selection
+- Gemini models: https://docs.cloud.google.com/gemini/platform/models/google-models
+- Gemini Studio capabilities: https://docs.cloud.google.com/gemini/platform/studio/capabilities
+- Claude models: https://platform.claude.com/docs/en/models/overview
+- Qwen model documentation: https://github.com/QwenLM/Qwen3
+- LLM Directory: https://llmdir.com/
+- LLM Catalog: https://llmcatalog.dev/
+
