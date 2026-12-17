@@ -1,7 +1,7 @@
 from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, Field
 from pojinc.core import PojincCore
 from pojinc.capabilities import feature_catalog
@@ -36,9 +36,20 @@ class ToolRequest(BaseModel):
 class DecisionRequest(BaseModel):
     tool_id: str
 
-@app.get("/")
+@app.get("/", response_class=HTMLResponse)
+@app.get("/index.html", response_class=HTMLResponse)
 def home():
-    return FileResponse(ROOT / "index.html")
+    index_file = ROOT / "index.html"
+    if not index_file.is_file():
+        return HTMLResponse(
+            "<!doctype html><html lang='tr'><meta charset='utf-8'>"
+            "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+            "<title>POJINC</title><body style='font-family:system-ui;background:#0b1020;color:white;padding:24px'>"
+            "<h1>POJINC</h1><p>Arayüz dosyası sunucuya eklenmemiş. "
+            "Render dağıtımında doğru GitHub dalını seçip yeniden dağıtın.</p></body></html>",
+            status_code=503,
+        )
+    return FileResponse(index_file, media_type="text/html; charset=utf-8")
 @app.get("/api/features")
 def features():
     return feature_catalog()
