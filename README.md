@@ -1,70 +1,54 @@
 # POJINC
 
-Kişisel AI yöneticisi: yerel NOVA.1/Qwen ve isteğe bağlı bulut AI sağlayıcıları için tek sohbet arayüzü.
+POJINC, NOVA.1 ve Termux'tan bağımsız çalışan, bulut sunucusunda barındırılabilen bir AI uygulamasıdır.
 
-## Sürüm 0.3.0
-- Yerel NOVA.1 bağlantısı (llama.cpp OpenAI uyumlu API)
-- OpenRouter, OpenAI, Gemini, DeepSeek, Groq, Together AI ve Ollama adaptörleri
-- Sağlayıcı listesi ve çoklu yanıt karşılaştırma API'si
-- Kalıcı sohbet hafızası
-- Kullanıcı onayı bekleyen görev planları
-- Android WebView proje kaynakları
+## 0.6.0 — Bağımsız sunucu mimarisi
 
-## Kurulum (Termux / Linux)
-```bash
-python -m pip install -r requirements.txt
-uvicorn app:app --host 127.0.0.1 --port 8000
-```
+- NOVA.1 istemcisi ve localhost:8081 bağlantısı kaldırıldı.
+- Ollama ve tüm yerel model bağlantıları kaldırıldı.
+- Arayüz FastAPI sunucusundan / adresinde sunulur; kullanıcı cihazında localhost veya Termux gerekmez.
+- Bulut sağlayıcıları: OpenRouter, OpenAI, Gemini, DeepSeek, Groq ve Together AI.
+- API anahtarları yalnızca barındırma sunucusunun ortam değişkenlerinde tutulur.
+- Hafıza, görev planı, belge okuma, model kataloğu ve onaylı hesap makinesi korunur.
 
-NOVA.1 varsayılan olarak `http://127.0.0.1:8081/v1/chat/completions` adresine bağlanır.
+## Buluta dağıtım
 
-## Sağlayıcı ayarları
-`.env.example` dosyasını yerel olarak `.env` adıyla kopyala ve kullanacağın sağlayıcıların API anahtarlarını kendi cihazında ortam değişkeni olarak tanımla. Gerçek anahtarları GitHub'a gönderme. Her bulut sağlayıcı kendi hesabını ve API erişimini gerektirir; ücretsiz kullanım ve kota sağlayıcıya göre değişir.
+Depoda Render için render.yaml bulunur. GitHub deposunu Render'a bağlayıp Blueprint üzerinden servisi oluştur. Ardından Render servisinin Environment bölümüne kullanacağın sağlayıcının API anahtarını ekle (örneğin OPENROUTER_API_KEY) ve dağıtımın tamamlanmasını bekle. Render adresini açınca POJINC arayüzü aynı sunucudan yüklenir.
 
-Desteklenen sağlayıcı kimlikleri: `nova`, `openrouter`, `openai`, `gemini`, `deepseek`, `groq`, `together`, `ollama`.
+Render ücretsiz servisleri boşta kaldığında uykuya geçebilir ve ilk açılışta gecikme yaşanabilir. Bulut AI sağlayıcısı için ilgili sağlayıcının API anahtarı gerekir; uygulama kendiliğinden ücretsiz AI kotası oluşturmaz.
 
-## API
-- `GET /health` — servis ve sağlayıcı durumu
-- `GET /api/providers` — sağlayıcı yapılandırmaları
-- `POST /api/chat` — `{"message":"Merhaba","provider":"gemini"}`
-- `POST /api/compare` — `{"message":"...","providers":["nova","gemini"]}`
-- `GET /api/memory` — hafıza
-- `DELETE /api/memory` — hafızayı temizle
-- `POST /api/plan` — görev planı
+## İsteğe bağlı yerel geliştirici çalıştırması
+
+Termux gerektirmez. Geliştirici isterse bilgisayarında Python ile çalıştırabilir: python -m pip install -r requirements.txt ardından uvicorn app:app --host 127.0.0.1 --port 8000. Bu yalnızca geliştirme seçeneğidir; son kullanıcı Termux kurmaz.
+
+## Sunucu ortam değişkenleri
+
+OPENROUTER_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, DEEPSEEK_API_KEY, GROQ_API_KEY, TOGETHER_API_KEY. Gerçek anahtarları GitHub'a ekleme; barındırma panelinin Environment bölümünü kullan.
+
+## API uçları
+
+- GET / — POJINC arayüzü
+- GET /health — servis durumu
+- GET /api/features — özellik durumu
+- GET /api/models — bulut model kataloğu
+- GET /api/providers — sağlayıcı yapılandırması
+- POST /api/chat — sohbet
+- POST /api/compare — bulut sağlayıcı karşılaştırması
+- GET ve DELETE /api/memory — sohbet hafızası
+- POST /api/plan — görev planı
+- POST /api/documents/ingest — belge metni çıkarma
+- POST /api/tools/request, /api/tools/approve, /api/tools/reject — onaylı hesap makinesi
 
 ## Güvenlik ve sınırlar
-- Bu proje başka AI servislerinin özel sistemlerine veya hesaplarına izinsiz erişmez.
-- Bağlantı yalnızca resmi API, kullanıcının sağladığı erişim veya kullanıcının kendi yerel sunucusu üzerinden olur.
-- API anahtarları kaynak kodda tutulmamalıdır.
-- Bu sürüm telefon uygulamalarını otomatik yönetmez; planlama ve karşılaştırma yapar.
-- Android klasörü kaynak projedir; APK henüz derlenmiş değildir.
 
-
-## POJINC OS (PC kernel track)
-
-The `os/` directory contains a separate freestanding x86_64 PC-kernel prototype using the Limine boot protocol. It is independent of the Android app and does not embed NOVA.1. A GitHub Actions workflow builds a development ISO and smoke-tests its serial boot output in QEMU. This is an early kernel milestone, not a daily-use OS: hardware drivers, memory management, filesystem, networking, userspace, installer, and real-hardware validation are still future work. Never install this development image over an existing system.
-
-[POJINC OS build workflow](https://github.com/aslantahir317-dot/POJINC/actions/workflows/pojinc-os.yml) · [Kernel documentation](os/README.md)
-## 0.5.0 — Genişletilmiş AI özellikleri
-
-- `GET /api/features` — aktif, kısmi ve planlanan özelliklerin dürüst listesi.
-- `GET /api/models` — model kataloğu; bilinmeyen özellikler destekleniyor sayılmaz.
-- `POST /api/chat` — `provider`, `reasoning_effort` (`low|medium|high`) ve `output_format` (`text|json`) seçenekleri. Sağlayıcı/model desteğine bağlıdır.
-- `POST /api/documents/ingest` — Base64 ile TXT, MD, CSV, JSON, PDF ve görsel yükleme; dosya sınırı 5 MB.
-- `POST /api/tools/request` — güvenli hesap makinesi için onay bekleyen işlem oluşturur.
-- `GET /api/tools/pending` — bekleyen araç istekleri.
-- `POST /api/tools/approve` veya `/api/tools/reject` — kullanıcı kararını uygular.
-
-### Güvenlik ve gerçek destek sınırları
-
-- Araç katmanı yalnızca sınırlı matematik hesaplamasına izin verir; kabuk komutu, rastgele Python, dosya silme veya cihaz kontrolü çalıştırmaz.
-- Görsel gönderme yalnızca görsel içeriği kabul eden OpenAI-uyumlu API modellerinde çalışabilir. Seçilen modelin gerçekten görsel desteklemesi gerekir; NOVA.1 ve Gemini görsel yolu bu sürümde doğrulanmış değildir.
+- POJINC, NOVA.1'e, Ollama'ya, localhost'taki başka bir modele veya Termux'a bağlanmaz.
+- API anahtarları istemci arayüzüne gönderilmez; yalnızca backend ortamından okunur.
+- Araç katmanı yalnızca sınırlı matematik hesaplamasına izin verir; kabuk komutu veya cihaz kontrolü yapmaz.
 - PDF içinden metin çıkarılır; taranmış sayfalarda OCR yapılmaz.
-- Ses, video ve görsel üretimi henüz bağlı değildir. Özellik ekranında planlandı olarak görünür.
-- Akıl yürütme ve JSON parametreleri yalnızca bunları destekleyen sağlayıcı/model kombinasyonlarında uygulanır.
-- Bu sürüm Android yerel uygulamasını backend'e bağlamaz; web arayüzü ve API sunucusu üzerinden çalışır.
-- Backend'i internete açık sunucuya koymadan önce kimlik doğrulama, kullanıcı bazlı yetkilendirme ve oran sınırı eklenmelidir.
+- Ses, video ve görsel üretimi henüz bağlı değildir.
+- Görsel girdisi yalnızca görseli destekleyen OpenAI-uyumlu sağlayıcı/model kombinasyonlarında çalışabilir.
+- Akıl yürütme ve JSON parametreleri sağlayıcı/model desteğine bağlıdır.
+- Bu sürüm yerel Android APK değildir; bağımsız bulut web uygulamasıdır. Android APK istemcisi ayrı geliştirme işidir.
+- Üretim ortamında kimlik doğrulama, kullanıcı bazlı yetkilendirme, oran sınırı ve kalıcı veritabanı tabanlı hafıza eklenmelidir.
 
-### Testler
-
-Backend için GitHub Actions, Python sözdizimi kontrolü ve birim testlerini `backend-checks.yml` üzerinden çalıştırır.
+GitHub Actions, backend sözdizimi kontrolü ve birim testlerini .github/workflows/backend-checks.yml üzerinden çalıştırır.
