@@ -507,3 +507,28 @@ The following six individual OneAtlas model detail pages were opened and their p
 - Completed individual model-card audits toward the requested 1,000: **6 / 1,000**.
 - Remaining individual model-card audits: **994**.
 - No model was queried, chatted with, or API-tested.
+## POJINC'e aktarılacak özellikler — ilk altı modelden çıkarımlar (2026-12-17)
+
+Bu bölüm model isimlerini POJINC'e kopyalamaz; incelenen üçüncü taraf katalog kayıtlarında görülen yetenekleri POJINC için uygulanabilir ürün gereksinimlerine dönüştürür. Kaynak kayıtların doğruluk seviyesi yukarıdaki tabloda belirtildiği gibi katalog-listelidir; aşağıdakiler POJINC tasarım önerileridir, mevcut sistemde tamamlanmış özellik iddiası değildir.
+
+| Yetenek | POJINC'te önerilen karşılığı | Öncelik |
+|---|---|---|
+| Çoklu girdi türleri | Sohbette metin, görsel ve belge alımı; ses/video desteği ayrı modüller halinde | Yüksek |
+| Akıl yürütme kontrolü | Basit / dengeli / derin seçenekleri; desteklemeyen modellerde seçeneği gizleme | Yüksek |
+| Araç çağırma | İzinli araçlar için ortak araç şeması; her çağrıda kullanıcı onayı ve işlem kaydı | Yüksek |
+| Yapılandırılmış çıktı | JSON şemasıyla doğrulanan yanıtlar; uygulama ve ajan görevlerinde kullanma | Yüksek |
+| Uzun bağlam | Modelin gerçek sınırını sağlayıcı metadata'sından okuma; her model için ayrı limit | Orta |
+| Yerel ve bulut modelleri | Aynı arayüz altında yerel ağırlıklar ve barındırılan modeller; erişim türünü açık gösterme | Yüksek |
+| Uzmanlaşmış modeller | Kodlama, belge, görsel ve sağlık gibi görev etiketleri; uzmanlık iddiasını kaynakla doğrulama | Orta |
+
+### Uygulama kuralları
+
+1. **Tek tip model kartı:** ad, sağlayıcı, model kimliği, sürüm, desteklenen giriş/çıkışlar, bağlam sınırı, araç desteği, ağırlık erişimi, lisans ve kaynak URL'si.
+2. **Yetenek bazında kanıt:** her alan `documented`, `catalog-listed`, `inferred`, `unknown` veya `not-supported` olarak işaretlenmeli. Katalog etiketi resmi destek gibi gösterilmemeli.
+3. **Çalışma zamanı uyumluluğu:** model bir özelliği desteklediğini iddia etse bile POJINC adaptörü o özelliği gerçekten uygulamıyorsa arayüzde etkinleştirilmemeli.
+4. **Güvenli araç katmanı:** dosya, ağ ve cihaz işlemleri izin listesiyle sınırlandırılmalı; önemli veya geri alınamaz işlemler öncesinde kullanıcıdan onay alınmalı.
+5. **Kademeli geliştirme:** önce metin + yapılandırılmış çıktı + araç arayüzü; ardından görsel/belge; daha sonra ses ve video. Her aşama ayrı entegrasyon ve kabul kriteriyle izlenmeli.
+
+### POJINC için sonuç
+
+İlk altı katalog sayfasının ortak desenleri, tek bir dev model yerine **ortak model adaptörü + yetenek metadata'sı + güvenli araç katmanı** mimarisini destekliyor. Böylece POJINC farklı modelleri özelliklerine göre seçebilir; desteklenmeyen bir özelliği varmış gibi sunmaz. Bu öneriler araştırma notudur, henüz kodlanmış özellikler değildir.
