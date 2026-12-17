@@ -1,24 +1,20 @@
-"""Honest POJINC feature registry: distinguishes implemented features from roadmap items."""
-
+"""Honest POJINC feature registry; statuses reflect implemented server paths."""
 FEATURES = [
-    {"id":"text_chat","name":"Metin sohbeti","status":"implemented","detail":"NOVA.1 ve yapılandırılmış sağlayıcı adaptörleri üzerinden metin sohbeti."},
-    {"id":"conversation_memory","name":"Sohbet hafızası","status":"implemented","detail":"Son konuşma kayıtlarını yerel hafıza deposunda tutma."},
-    {"id":"provider_compare","name":"AI karşılaştırma","status":"implemented","detail":"Seçilen sağlayıcılardan yanıt alıp sonuçları karşılaştırma."},
-    {"id":"task_plans","name":"Görev planlama","status":"implemented","detail":"Görev adımlarını oluşturma; plan tek başına cihaz işlemi yapmaz."},
-    {"id":"image_input","name":"Görsel anlama","status":"planned","detail":"Görsel yükleme ve modele güvenli aktarım henüz eklenmedi."},
-    {"id":"document_input","name":"Belge okuma","status":"planned","detail":"PDF ve belge ayrıştırma henüz eklenmedi."},
-    {"id":"audio_video","name":"Ses ve video","status":"planned","detail":"Ses/video alma ve üretme henüz eklenmedi."},
-    {"id":"reasoning_controls","name":"Akıl yürütme seviyesi","status":"planned","detail":"Model destekliyorsa basit/dengeli/derin seçimi henüz eklenmedi."},
-    {"id":"tool_calls","name":"AI araç çağrıları","status":"planned","detail":"İzinli araçlar, onay akışı ve işlem kaydı henüz eklenmedi."},
-    {"id":"structured_output","name":"Yapılandırılmış JSON çıktısı","status":"planned","detail":"Şema doğrulamalı JSON modu henüz eklenmedi."},
-    {"id":"model_capability_cards","name":"Model yetenek kartları","status":"planned","detail":"Model başına doğrulanmış bağlam, giriş/çıkış ve lisans bilgileri henüz tamamlanmadı."},
-]
+    {"id":"text_chat","name":"Metin sohbeti","status":"implemented","detail":"NOVA.1 ve bulut sağlayıcı adaptörleri."},
+    {"id":"conversation_memory","name":"Sohbet hafızası","status":"implemented","detail":"Yerel JSON tabanlı geçmiş."},
+    {"id":"provider_compare","name":"AI karşılaştırma","status":"implemented","detail":"En fazla beş sağlayıcıdan yanıt karşılaştırma."},
+    {"id":"task_plans","name":"Görev planlama","status":"implemented","detail":"Onay bekleyen plan oluşturma; otomatik cihaz işlemi yok."},
+    {"id":"document_input","name":"Metin ve PDF okuma","status":"implemented","detail":"TXT/MD/CSV/JSON ve PDF metni, 5 MB sınırı."},
+    {"id":"image_input","name":"Görsel gönderme","status":"partial","detail":"JPEG/PNG/WEBP aktarımı; model desteği sağlayıcıya bağlıdır. NOVA.1 için doğrulanmadı."},
+    {"id":"reasoning_controls","name":"Akıl yürütme seviyesi","status":"partial","detail":"low/medium/high parametresi uyumlu API sağlayıcılarına gönderilir."},
+    {"id":"structured_output","name":"JSON çıktı modu","status":"partial","detail":"Uyumlu API sağlayıcılarına JSON response format parametresi gönderilir."},
+    {"id":"tool_calls","name":"Onaylı araçlar","status":"partial","detail":"Yalnızca güvenli hesap makinesi aracı; çalıştırmadan önce açık kullanıcı onayı gerekir."},
+    {"id":"model_capability_cards","name":"Model yetenek kataloğu","status":"implemented","detail":"Model ve özellik kayıtları; doğrulanmayan özellikler unknown kabul edilir."},
+    {"id":"audio_video","name":"Ses ve video","status":"planned","detail":"Henüz ses/video işleme entegrasyonu yok."},
+    {"id":"image_generation","name":"Görsel üretimi","status":"planned","detail":"Henüz görsel üretim sağlayıcısı bağlı değil."},
+    {"id":"android_native_ai","name":"Android uygulamasında AI bağlantısı","status":"planned","detail":"Android uygulamasında backend bağlantısı henüz yok."},
+}
 
 def feature_catalog() -> dict:
-    return {
-        "project": "POJINC",
-        "version": "0.4.0",
-        "features": FEATURES,
-        "implemented": sum(x["status"] == "implemented" for x in FEATURES),
-        "planned": sum(x["status"] == "planned" for x in FEATURES),
-    }
+    counts = {state: sum(item["status"] == state for item in FEATURES) for state in ("implemented", "partial", "planned")}
+    return {"project": "POJINC", "version": "0.5.0", "features": FEATURES, **counts}
