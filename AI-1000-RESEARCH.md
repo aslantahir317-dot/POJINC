@@ -404,3 +404,66 @@ Do not compare a speech transcription model against a general chat model as if t
 ### Source and methodology note
 
 Catalog page reviewed: https://aicraftbook.com/models (179 entries, 30 providers as displayed during this review). The directory itself says model facts/limits/prices are sourced from provider documentation and its "when to use" notes are editorial opinions; it also says it does not run benchmarks or rank models. Catalog capability counts should therefore be treated as directory metadata, not independent test results.
+
+
+## 1,000-model feature research — catalog source review (2026-12-17)
+
+### New catalog sources inspected
+
+1. **OneAtlas** — its public index reports 1,112 models, 88 labs, 312 providers and 9,432 API listings (page updated Dec 1, 2026). It exposes context length, output limit, modalities, reasoning, tool support, structured/JSON output, temperature support, weight openness, pricing, caching, intelligence score, release date and update date. Its aggregate capability coverage reports tool calling 69%, reasoning 54%, vision input 53%, and open weights 44%. These are directory-level aggregates, not an audit of 1,000 individual model cards.
+   Source: https://oneatlas.dev/
+
+2. **OpenRouter model catalog API** — official documentation describes a model-list endpoint whose records include model ID/name, description, context length, input/output modalities, open-weight flag, supported parameters, pricing and provider limits. This is a useful structured source for creating a deduplicated model inventory; API availability and exact fields can change.
+   Source: https://openrouter.ai/docs/api/api-reference/models/list-all-models-and-their-properties
+
+3. **Hugging Face model cards** — official documentation explains that model cards can declare a task via `pipeline_tag` and a license, allowing task and license filtering. Model-card claims still need to be read and attributed to the exact repository/version.
+   Source: https://huggingface.co/docs/hub/model-cards
+
+4. **AI Models Catalog (wangruofeng007)** — its current insight page reports 1,894 catalog entries and task groupings for text/code, image/3D, video, speech, audio, retrieval and specialist tasks. The page says some capabilities are inferred from family documentation, so inferred tags must not be represented as individually confirmed facts.
+   Source: https://ai-models.wangruofeng007.com/insights
+
+5. **BuYaoAI global directory** — reports 3,027 model versions, 128 families, 48 developers and 300 models with official APIs (snapshot date Dec 12, 2026). It separates task categories, modalities, access, license and context. Version-level entries need deduplication before counting unique models.
+   Source: https://buyaoai.com/en/models/
+
+### Feature fields to extract for each of the 1,000 records
+
+- Identity: exact model name, provider, model ID, version/release date, canonical family.
+- Task: general chat, reasoning, coding, translation, summarization, extraction, OCR, embeddings, reranking, moderation, transcription, speech generation, image generation, video generation, 3D or specialist task.
+- Input: text, image, audio, video, PDF/document, structured data.
+- Output: text, tool call, image, audio, video, embedding, structured JSON.
+- Behaviors: reasoning mode, tool/function calling, structured output, web grounding, computer-use integration, multilingual support.
+- Scale: context window, maximum output, parameter count (only if published).
+- Access: hosted API, downloadable weights, self-hosting/runtime support, quantization availability.
+- Terms: license, commercial-use conditions, API availability, lifecycle status.
+- Evidence: exact provider/model-card URL, evidence date, and status per field.
+
+### Evidence labels (mandatory)
+
+- `documented`: explicitly stated in the exact model's official documentation or model card.
+- `catalog-listed`: present only as a third-party directory tag.
+- `inferred`: inferred from family documentation; never treat as model-specific proof.
+- `unknown`: no reliable evidence found.
+- `not-supported`: official documentation explicitly says the feature is unsupported.
+
+Do not collapse these labels into a single yes/no field. In particular, a provider's family-level feature does not prove every variant supports that feature.
+
+### Current progress — honest count
+
+- Catalogs with their structure and available feature fields inspected in this pass: 5.
+- OneAtlas directory size observed: 1,112 model entries.
+- BuYaoAI directory size observed: 3,027 model versions.
+- AI Models Catalog directory size observed: 1,894 entries.
+- **Exact individual model cards fully audited in this pass: 0.**
+- **Therefore, the 1,000 individual-model feature audit is not complete yet.** The catalog totals establish that sufficiently large candidate pools exist; they do not mean 1,000 model records have already been read.
+
+### Deduplication and audit sequence
+
+1. Export candidate entries from a catalog/API.
+2. Normalize provider IDs and model IDs; retain version suffixes when they represent distinct releases.
+3. Remove only true duplicates and provider-routing aliases; preserve separately versioned models.
+4. Read the exact model card/provider page for each selected record.
+5. Fill each feature with its evidence label and source URL.
+6. Keep third-party catalog tags separate from provider-confirmed claims.
+7. Publish progress as audited record counts (for example, 100/1,000), not as catalog size.
+8. Finish only when 1,000 distinct records have an evidence-backed feature row.
+
