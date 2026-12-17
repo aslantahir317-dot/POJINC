@@ -266,6 +266,7 @@ static uint64_t heap_align_size(uint64_t size) {
 }
 
 static struct heap_page *heap_add_page(void) {
+    serial_text("heap page: enter\r\n");
     if (heap_page_count >= HEAP_MAX_PAGES) {
         return 0;
     }
@@ -273,6 +274,7 @@ static struct heap_page *heap_add_page(void) {
     struct heap_page *page = (struct heap_page *)
         (heap_storage + heap_page_count * PAGE_SIZE);
 
+    serial_text("heap page: metadata\r\n");
     page->next = heap_pages;
     page->first = (struct heap_block *)((uint8_t *)page + sizeof(*page));
 
@@ -283,6 +285,7 @@ static struct heap_page *heap_add_page(void) {
 
     heap_pages = page;
     ++heap_page_count;
+    serial_text("heap page: ready\r\n");
     return page;
 }
 
@@ -291,12 +294,14 @@ static void *heap_alloc(uint64_t requested_size) {
         return 0;
     }
 
+    serial_text("heap alloc: align\r\n");
     uint64_t size = heap_align_size(requested_size);
     if (size == 0 || size > PAGE_SIZE - sizeof(struct heap_page) -
                                   sizeof(struct heap_block)) {
         return 0;
     }
 
+    serial_text("heap alloc: scan\r\n");
     for (;;) {
         for (struct heap_page *page = heap_pages; page != 0; page = page->next) {
             for (struct heap_block *block = page->first; block != 0;
@@ -365,7 +370,10 @@ static int heap_free(void *pointer) {
 }
 
 static void test_kernel_heap(void) {
-    serial_text("Heap test: begin\\r\\n");
+    heap_pages = 0;
+    heap_page_count = 0;
+    heap_allocations = 0;
+    serial_text("Heap test: begin\r\n");
     uint8_t *first = heap_alloc(100);
     serial_text("Heap test: first allocation returned\\r\\n");
     uint8_t *second = heap_alloc(300);
