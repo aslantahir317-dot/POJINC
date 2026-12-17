@@ -467,3 +467,43 @@ Do not collapse these labels into a single yes/no field. In particular, a provid
 7. Publish progress as audited record counts (for example, 100/1,000), not as catalog size.
 8. Finish only when 1,000 distinct records have an evidence-backed feature row.
 
+
+
+## Individual model-card inspection — first verified batch (2026-12-17)
+
+The following six individual OneAtlas model detail pages were opened and their per-model capability sections inspected. This is a real model-level feature review, unlike aggregate directory counts. OneAtlas is a third-party catalog; fields below are transcribed as catalog-listed, not independently tested. Exact provider documentation should be cross-checked before deployment.
+
+| Exact model ID | Provider | Context / max output | Input modalities | Reasoning | Tool calls | Structured output | Open weights |
+|---|---|---:|---|---|---|---|---|
+| `stepfun/step-5` | StepFun | 1,000,000 / 65,536 | Text, image, video | Yes; low/medium/high/xhigh/max | Yes | Yes | No |
+| `zhipuai/glm-5.3-uncensored-tee` | Zhipu AI / Phala variant | 1,048,576 / 131,072 | Text only | Yes; low/high/max | Yes | Yes | Yes (catalog-listed) |
+| `openai/gpt-6-astra-healthcare` | OpenAI | 1,050,000 / 128,000 | Text, image, PDF | Yes; low/medium/high/xhigh/max | Yes | Yes | No |
+| `google/gemini-4-neon` | Google | 1,048,576 / 65,536 | Text, image, video, audio, PDF | Yes; low/medium/high/xhigh | Yes | Yes | No |
+| `alibaba/qwen4-max` | Alibaba | 1,000,000 / 262,144 | Text, image, video, PDF | Yes; none/low/high/xhigh | Yes | Yes | No |
+| `anthropic/claude-fable-5-2` | Anthropic | 1,000,000 / 128,000 | Text, image, PDF/file | Yes; low/medium/high/xhigh/max | Yes | Yes | No |
+
+### Per-model notes
+
+- **Step 5:** catalog description identifies agentic work, coding and professional tasks; page explicitly lists text/image/video input, reasoning controls, tools and structured output. Audio input/output are not listed in the provider comparison table.
+- **GLM 5.3 Uncensored TEE:** this is a distinct hosted LoRA variant, not the base GLM release. The page describes text-only input, reasoning and tool calls, structured output, open weights, and a trusted-execution-environment deployment. Do not transfer these attributes to other GLM versions.
+- **GPT-6 Astra Healthcare:** the catalog describes a clinical-question-focused harness and dedicated medical web-search index. The model page lists text/image/PDF input, reasoning, tool calls and structured output. This specialized harness should not be confused with every GPT model.
+- **Gemini 4 Neon:** catalog lists text/image/video/audio/PDF input, text output, reasoning levels, tools and structured output. Its page includes separate benchmark/catalog scores; those are not hands-on tests performed by POJINC.
+- **Qwen4 Max:** catalog lists text/image/video/PDF input, reasoning, tools and structured output; weights are marked closed for this exact Max model. Do not confuse it with open-weight Qwen variants.
+- **Claude Fable 5.2:** catalog lists text/image/PDF input, reasoning, tools and structured output; open weights are marked unavailable. The catalog page also lists a web-search integration as a separately priced tool.
+
+### Sources for the six inspected records
+
+- https://oneatlas.dev/models/stepfun/step-5/
+- https://oneatlas.dev/models/zhipuai/glm-5.3-uncensored-tee/
+- https://oneatlas.dev/models/openai/gpt-6-astra-healthcare/
+- https://oneatlas.dev/models/google/gemini-4-neon/
+- https://oneatlas.dev/models/alibaba/qwen4-max/
+- https://oneatlas.dev/models/anthropic/claude-fable-5-2/
+
+### Audit counter
+
+- Individual model detail pages opened and reviewed in this batch: **6**.
+- Additional individual model rows visible in the catalog listing: 29+ candidates; these listing rows are not counted as full model-card audits.
+- Completed individual model-card audits toward the requested 1,000: **6 / 1,000**.
+- Remaining individual model-card audits: **994**.
+- No model was queried, chatted with, or API-tested.
