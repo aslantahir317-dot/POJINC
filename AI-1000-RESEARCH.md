@@ -270,3 +270,69 @@ Use these normalized tags in a future machine-readable inventory:
 - LLM Directory: https://llmdir.com/
 - LLM Catalog: https://llmcatalog.dev/
 
+
+
+## Practical model-family research — 2026-12-17
+
+This section records a first-pass comparison based on the providers' current public documentation. It is a documentation review, not a hands-on benchmark. Capabilities are not interchangeable across every model in a family.
+
+### Provider and model-family findings
+
+| Family / provider | Documented strengths | Important limits / notes | POJINC relevance |
+|---|---|---|---|
+| OpenAI GPT family | Text and image input across current models; reasoning levels; function tools, web search, file search and computer-use integrations on listed models. Separate image-generation, realtime voice, transcription and speech models are listed. | Tool support, reasoning controls, limits and availability vary by model and API/product. | Strong hosted option for coding/research agents; separate services can provide voice and image generation. |
+| Anthropic Claude family | Text and image input, multilingual output, vision and tool use across the documented current lineup; adaptive thinking; long-context models; separate model tiers for high-capability, balanced and fast tasks. | The provider's model overview distinguishes latency, context, output limits and model-specific tool capabilities. | Useful candidate for long repository analysis, coding review and agentic workflows. |
+| Google Gemini family | Function calling; Live API supports audio, image/video frames and text input with audio output; transcription, voice activity detection and tool use are documented. Gemini 3+ function responses can include images, PDFs and text; eligible Gemini 4 models support additional office/audio/video formats. | Features are model-specific. Function calling is a protocol: the application executes the function and returns its result; the model does not independently gain access to the user's device. | Useful for multimodal assistant features, voice, document and screen workflows. |
+| Alibaba Qwen family | Qwen3 offers dense and MoE sizes, thinking/non-thinking variants, coding, reasoning, multilingual support (100+ languages/dialects), tool use and long context. Official docs describe local deployment through llama.cpp, Ollama, vLLM and SGLang; open weights are Apache 2.0 for the listed Qwen3 releases. | Model size strongly affects RAM/VRAM. Vision/audio support must be checked against the specific Qwen model card; do not infer it from text-only Qwen3. | A strong candidate family for NOVA.1's local-first architecture; benchmark the smallest viable model on target hardware. |
+| DeepSeek family | Thinking mode with configurable effort; tool calls can be used with thinking mode; Responses API supports function calls and client-side tool search for documented models. | The tool is executed by the host application, not magically by the model. API state/history and reasoning fields have format-specific requirements. | Candidate for reasoning and coding orchestration, with a permission-controlled tool broker. |
+| Mistral family | Generalist models for reasoning, coding, tool use and agent tasks; compact Ministral models include text/vision; OCR 4.1 extracts text, tables, images and layout from documents; Voxtral models cover transcription and speech generation. | OCR, audio, embedding and general chat are separate task-specialized models. Availability and lifecycle differ by version. | Good examples of a modular AI stack: choose a specialist for OCR/audio rather than forcing one model to do everything. |
+
+### Cross-family capability map
+
+Legend: "Documented" means the provider's public documentation describes the capability for at least some models in the family. It does not mean every model supports it or that POJINC has tested it.
+
+| Capability | OpenAI | Claude | Gemini | Qwen | DeepSeek | Mistral |
+|---|---|---|---|---|---|---|
+| Text chat / multilingual | Documented | Documented | Documented | Documented | Documented | Documented |
+| Reasoning / thinking controls | Documented | Documented | Documented | Documented | Documented | Documented |
+| Coding | Documented | Documented | Documented | Documented | Documented | Documented |
+| Function/tool use | Documented | Documented | Documented | Documented | Documented | Documented |
+| Image understanding | Documented | Documented | Documented | Model-specific | Model-specific | Model-specific |
+| Audio input/output | Dedicated models | Verify model/API | Live + dedicated models | Model-specific | Verify model/API | Voxtral family |
+| Video input | Verify model/API | Verify model/API | Live / eligible models | Model-specific | Verify model/API | Model-specific |
+| Image generation | Dedicated models | Not established by cited model overview | Separate models/services | Separate model families | Not established by cited docs | Separate model families |
+| OCR / document extraction | File tools / model-specific | File/model-specific | PDF and document inputs | Model-specific | Not established by cited docs | Dedicated OCR 4.1 |
+| Local open weights | Not for flagship GPT models | No | Gemma is a separate open-weight family | Yes for listed Qwen3 weights | Check exact model/license | Some model families |
+| Long context | Yes, model-specific | Yes, up to 1M on listed models | Model-specific | Qwen3-2507 up to 256K, extendable to 1M for listed variants | Model-specific | Model-specific |
+
+### What the research means for POJINC
+
+1. Do not build one giant model integration. Build a model router and task-specific adapters.
+2. Define capability metadata per exact model ID and version, not just provider/family.
+3. Separate model output from action execution. Every tool call must pass through a permission broker with an allowlist, argument validation, confirmation for sensitive changes, and an audit log.
+4. For NOVA.1, test local Qwen candidates by measured RAM, speed, Turkish quality, code correctness and license. A model that can be downloaded is not automatically practical on a phone.
+5. Treat image, audio, video, OCR, embeddings and text reasoning as distinct capabilities that may require different models.
+6. Keep a text-only fallback and offline mode. Cloud-only features must be labelled as online.
+7. Add a repeatable benchmark set before declaring a model "best": same Turkish prompts, coding tasks, tool-call tasks, document/image samples, latency and peak memory.
+
+### Primary documentation consulted
+
+- OpenAI model catalog: https://developers.openai.com/api/docs/models
+- OpenAI model selection: https://developers.openai.com/api/docs/guides/model-selection
+- Anthropic model overview: https://platform.claude.com/docs/en/models/overview
+- Google Gemini function calling: https://docs.cloud.google.com/gemini/platform/models/tools/function-calling
+- Google Gemini Live API: https://docs.cloud.google.com/gemini/platform/models/live-api
+- Qwen3 official repository: https://github.com/QwenLM/Qwen3
+- DeepSeek tool calls: https://api-docs.deepseek.com/guides/tool_calls/
+- DeepSeek thinking mode: https://api-docs.deepseek.com/guides/thinking_mode/
+- Mistral model catalog: https://docs.mistral.ai/models
+- Mistral OCR: https://docs.mistral.ai/studio/document-processing
+
+### Research status
+
+- Provider documentation reviewed in this pass: 6 model ecosystems.
+- Model families compared: OpenAI, Claude, Gemini, Qwen, DeepSeek, Mistral.
+- Capability categories compared: 10 in the cross-family table.
+- Direct API tests performed in this pass: 0.
+- Individual model records exhaustively reviewed: 0.
+- Therefore this is a documented first-pass comparison, not a completed 1,000-model audit or a measured performance ranking.
