@@ -336,3 +336,71 @@ Legend: "Documented" means the provider's public documentation describes the cap
 - Direct API tests performed in this pass: 0.
 - Individual model records exhaustively reviewed: 0.
 - Therefore this is a documented first-pass comparison, not a completed 1,000-model audit or a measured performance ranking.
+
+
+## Model catalog feature inventory — 2026-12-17
+
+This is a catalog-based feature inventory, not a benchmark and not a claim that each model was run.
+
+### Catalog coverage observed
+
+AI Craftbook's model index displayed 179 model entries from 30 providers. Its filters expose these feature counts in that snapshot:
+- Reasoning: 98
+- Tool calling: 100
+- Structured output: 68
+- Image understanding: 97
+- Coding: 64
+- Agentic workflows: 65
+- Long context: 87
+- Image generation: 20
+- Video generation: 13
+- Speech output: 14
+- Transcription: 15
+- Embeddings: 13
+- Web search: 50
+- Computer use: 39
+- Fine-tuning: 19
+- Batch API: 79
+- Prompt caching: 69
+
+Input/output modality counts displayed:
+- Accepts text: 168; image: 125; audio: 42; video: 52; files: 23.
+- Produces text: 131; image: 20; audio: 21; video: 13; embeddings: 13.
+- 57 entries tagged open weights; 122 proprietary.
+- 57 entries tagged self-hostable.
+- Status labels included active, preview, limited access, deprecated and retired.
+
+These are that directory's labels and snapshot counts. They are not universal market totals, do not prove each feature was independently tested, and can change as entries are updated.
+
+### Examples of specialist roles found in the catalog
+
+- Qwen3-Coder-Next: coding and agent workflows; tool calling; open-weight entry; 262K context listed.
+- Qwen3-Embedding: text embeddings; multilingual query support listed; not a general chat model.
+- Qwen-Image 3.0 Pro: image generation; not a general-purpose chat model.
+- Qwen3.8-Omni-Flash: text, image, audio and video understanding; transcription capability listed.
+- Amazon Nova Multimodal Embeddings: shared vector representations for text, documents, images, video and audio.
+- Mistral OCR: specialist document extraction; keep distinct from general chat.
+- Cohere Transcribe: speech-to-text specialist.
+- FLUX 3 Image: image generation and editing.
+- FLUX 3 Video / Seedance: video generation specialists.
+- Eleven v4: text-to-speech; Scribe v2: speech-to-text.
+- DeepSeek V4.1 Flash: text/image input, reasoning, coding and agent workflows as listed by the catalog.
+- Claude Opus 5.5: reasoning, coding and long-running agentic work as listed by the catalog.
+
+### Important interpretation
+
+A model catalogue contains different kinds of AI:
+1. General chat/reasoning models.
+2. Coding models.
+3. Vision-language models.
+4. Audio transcription and speech generation models.
+5. Image and video generation models.
+6. Embedding and reranking models.
+7. OCR/document extraction models.
+8. Tool-using/agent-oriented models.
+
+Do not compare a speech transcription model against a general chat model as if they solve the same task. Compare within task category, then choose specialists for a multi-model system.
+
+### Source and methodology note
+
+Catalog page reviewed: https://aicraftbook.com/models (179 entries, 30 providers as displayed during this review). The directory itself says model facts/limits/prices are sourced from provider documentation and its "when to use" notes are editorial opinions; it also says it does not run benchmarks or rank models. Catalog capability counts should therefore be treated as directory metadata, not independent test results.
