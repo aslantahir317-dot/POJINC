@@ -8,6 +8,7 @@ from pojinc.capabilities import feature_catalog
 from pojinc.models import model_catalog
 from pojinc.documents import decode_upload
 from pojinc.tools import create_pending, list_pending, approve, reject
+from pojinc import cloudpc
 
 ROOT = Path(__file__).resolve().parent
 app = FastAPI(title="POJINC AI", version="0.6.0")
@@ -35,6 +36,16 @@ class ToolRequest(BaseModel):
     arguments: dict
 class DecisionRequest(BaseModel):
     tool_id: str
+
+class CloudSessionRequest(BaseModel):
+    session_id: str | None = None
+class CloudFileRequest(BaseModel):
+    session_id: str
+    path: str = Field(min_length=1, max_length=240)
+    content: str = Field(max_length=256000)
+class CloudCommandRequest(BaseModel):
+    session_id: str
+    command: str = Field(min_length=1, max_length=500)
 
 @app.get("/", response_class=HTMLResponse)
 @app.get("/index.html", response_class=HTMLResponse)
@@ -99,6 +110,26 @@ def ingest_document(request: UploadRequest):
         return decode_upload(request.name,request.mime_type,request.data_base64)
     except ValueError as exc:
         raise HTTPException(400,str(exc))
+
+@app.post("/api/computer/session")
+def computer_session():
+    return cloudpc.create_session()
+@app.get("/api/computer/files")
+def computer_files(session_id: str):
+    try: return cloudpc.list_files(session_id)
+    except ValueError as exc: raise HTTPException(400, str(exc))
+@app.get("/api/computer/file")
+def computer_read_file(session_id: str, path: str):
+    try: return cloudpc.read_file(session_id, path)
+    except ValueError as exc: raise HTTPException(400, str(exc))
+@app.post("/api/computer/file")
+def computer_write_file(request: CloudFileRequest):
+    try: return cloudpc.write_file(request.session_id, request.path, request.content)
+    except ValueError as exc: raise HTTPException(400, str(exc))
+@app.post("/api/computer/command")
+def computer_command(request: CloudCommandRequest):
+    try: return cloudpc.run_command(request.session_id, request.command)
+    except ValueError as exc: raise HTTPException(400, str(exc))
 @app.get("/api/tools/pending")
 def pending_tools():
     return {"items":list_pending()}
