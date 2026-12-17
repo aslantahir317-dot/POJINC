@@ -23,7 +23,10 @@ def _calculate(node, depth=0):
     if isinstance(node, ast.BinOp) and type(node.op) in _OPS:
         left, right = _calculate(node.left, depth+1), _calculate(node.right, depth+1)
         if isinstance(node.op, ast.Pow) and abs(right) > 8: raise ValueError("Üs sınırı aşıldı.")
-        value = _OPS[type(node.op)](left, right)
+        try:
+            value = _OPS[type(node.op)](left, right)
+        except (ArithmeticError, OverflowError) as exc:
+            raise ValueError("Matematik işlemi geçersiz.") from exc
         if abs(value) > 10**15: raise ValueError("Sonuç sınırı aşıldı.")
         return value
     if isinstance(node, ast.UnaryOp) and type(node.op) in _OPS:
