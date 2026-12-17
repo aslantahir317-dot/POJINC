@@ -264,10 +264,13 @@ static uint64_t heap_align_size(uint64_t size) {
 }
 
 static struct heap_page *heap_add_page(void) {
+    serial_text("heap:add:alloc-frame\\r\\n");
     uint64_t physical = frame_alloc();
     if (physical == 0) {
+        serial_text("heap:add:no-frame\\r\\n");
         return 0;
     }
+    serial_text("heap:add:frame-ok\\r\\n");
 
     struct heap_page *page = physical_to_hhdm(physical);
     if (page == 0) {
@@ -275,6 +278,7 @@ static struct heap_page *heap_add_page(void) {
         return 0;
     }
 
+    serial_text("heap:add:hhdm-ok\\r\\n");
     page->next = heap_pages;
     page->first = (struct heap_block *)((uint8_t *)page + sizeof(*page));
 
@@ -285,6 +289,7 @@ static struct heap_page *heap_add_page(void) {
 
     heap_pages = page;
     ++heap_page_count;
+    serial_text("heap:add:ready\\r\\n");
     return page;
 }
 
