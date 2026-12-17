@@ -78,6 +78,8 @@ class ProviderGateway:
         if not key:
             return {"provider": "gemini", "ok": False, "error": "GEMINI_API_KEY ayarlanmamış."}
         model = os.getenv("GEMINI_MODEL", DEFAULT_MODELS["gemini"])
+        if any(isinstance(item.get("content"), list) for item in messages):
+            return {"provider": "gemini", "model": model, "ok": False, "error": "Bu sürümde Gemini görsel girdisi etkin değil."}
         prompt = "\n".join(f'{m["role"]}: {m["content"]}' for m in messages)
         generation = {}
         if (options or {}).get("output_format") == "json":
