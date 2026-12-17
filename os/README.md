@@ -11,13 +11,13 @@ This directory is the independent PC operating-system track. It is kept separate
 - Usable physical memory discovery.
 - Physical frame allocator: a page-sized intrusive free list over usable RAM.
 - Allocator self-test that allocates three distinct 4 KiB frames, returns them, and checks the result in QEMU.
-- Page-backed kernel heap with 16-byte alignment, first-fit allocation, block splitting/coalescing, and free validation.
+- Bootstrap kernel heap backed by a reserved 64 KiB kernel arena, with 16-byte alignment, first-fit allocation, block splitting/coalescing, and free validation.
 - Heap self-test covering allocation, memory writes/reads, freeing, and block reuse.
 - Interactive serial shell with `help`, `version`, `mem`, `heap`, and `clear` commands.
 
 ## Current limits
 
-This is an early kernel development build, **not a daily-use operating system**. The physical-frame allocator is an early implementation and still needs stronger ownership/double-free protection. The heap is a simple one-page-at-a-time allocator; it does not yet support allocations larger than one page. The shell currently runs over the emulated serial port; keyboard input, paging APIs, GDT/IDT, exception and interrupt handling, framebuffer console, PCI and storage drivers, filesystem, userspace, networking, browser, installer, and hardware compatibility/security testing. Do not install it over an existing operating system.
+This is an early kernel development build, **not a daily-use operating system**. The physical-frame allocator is an early implementation and still needs stronger ownership/double-free protection. The bootstrap heap is limited to a reserved 64 KiB arena (16 pages); it does not yet return empty pages to the physical frame allocator. The shell currently runs over the emulated serial port; keyboard input, paging APIs, GDT/IDT, exception and interrupt handling, framebuffer console, PCI and storage drivers, filesystem, userspace, networking, browser, installer, and hardware compatibility/security testing. Do not install it over an existing operating system.
 
 ## Roadmap
 
