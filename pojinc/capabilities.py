@@ -13,7 +13,7 @@ FEATURES = [
     {"id":"audio_video","name":"Ses ve video","status":"planned","detail":"Henüz ses/video işleme entegrasyonu yok."},
     {"id":"image_generation","name":"Görsel üretimi","status":"planned","detail":"Henüz görsel üretim sağlayıcısı bağlı değil."},
     {"id":"android_native_ai","name":"Android uygulamasında AI bağlantısı","status":"planned","detail":"Android uygulamasında backend bağlantısı henüz yok."},
-}
+]
 
 def feature_catalog() -> dict:
     counts = {state: sum(item["status"] == state for item in FEATURES) for state in ("implemented", "partial", "planned")}
