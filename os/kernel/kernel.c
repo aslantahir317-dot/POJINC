@@ -254,6 +254,8 @@ struct heap_page {
 
 static struct heap_page *heap_pages;
 static uint64_t heap_page_count;
+#define HEAP_MAX_PAGES 16ULL
+static uint8_t heap_storage[HEAP_MAX_PAGES * PAGE_SIZE] __attribute__((aligned(4096)));
 static uint64_t heap_allocations;
 
 static uint64_t heap_align_size(uint64_t size) {
@@ -264,21 +266,13 @@ static uint64_t heap_align_size(uint64_t size) {
 }
 
 static struct heap_page *heap_add_page(void) {
-    serial_text("heap:add:alloc-frame\\r\\n");
-    uint64_t physical = frame_alloc();
-    if (physical == 0) {
-        serial_text("heap:add:no-frame\\r\\n");
-        return 0;
-    }
-    serial_text("heap:add:frame-ok\\r\\n");
-
-    struct heap_page *page = physical_to_hhdm(physical);
-    if (page == 0) {
-        frame_free(physical);
+    if (heap_page_count >= HEAP_MAX_PAGES) {
         return 0;
     }
 
-    serial_text("heap:add:hhdm-ok\\r\\n");
+    struct heap_page *page = (struct heap_page *)
+        (heap_storage + heap_page_count * PAGE_SIZE);
+
     page->next = heap_pages;
     page->first = (struct heap_block *)((uint8_t *)page + sizeof(*page));
 
@@ -289,7 +283,6 @@ static struct heap_page *heap_add_page(void) {
 
     heap_pages = page;
     ++heap_page_count;
-    serial_text("heap:add:ready\\r\\n");
     return page;
 }
 
